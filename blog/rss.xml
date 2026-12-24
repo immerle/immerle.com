@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>What's new in Immerle</title>
+<link>https://immerle.com/blog/</link>
+<description>New features and releases of Immerle, the self-hosted music server.</description>
+<language>en</language>
+<atom:link href="https://immerle.com/blog/rss.xml" rel="self" type="application/rss+xml"/>
+<item>
+<title>A new look, and your whole library in view</title>
+<link>https://immerle.com/blog/new-look-library-browsing/</link>
+<guid>https://immerle.com/blog/new-look-library-browsing/</guid>
+<pubDate>Thu, 24 Dec 2026 00:00:00 GMT</pubDate>
+<description>Immerle v0.0.17 brings a new design, pages for all your albums, artists and genres, instant library search and keyboard control on the web.</description>
+</item>
+<item>
+<title>Immerle now listens to your music</title>
+<link>https://immerle.com/blog/sonic-analysis/</link>
+<guid>https://immerle.com/blog/sonic-analysis/</guid>
+<pubDate>Wed, 28 Oct 2026 00:00:00 GMT</pubDate>
+<description>Sonic analysis measures tempo, key and energy on your own server, and powers track radio, mood playlists, endless queues and Auto-DJ.</description>
+</item>
+<item>
+<title>Streaming that adapts to your network</title>
+<link>https://immerle.com/blog/adaptive-streaming-quality/</link>
+<guid>https://immerle.com/blog/adaptive-streaming-quality/</guid>
+<pubDate>Mon, 19 Oct 2026 00:00:00 GMT</pubDate>
+<description>Immerle v0.0.13 lowers the quality on slow networks without cutting the music, and starts playing before a conversion is finished.</description>
+</item>
+<item>
+<title>Scrobbling and recommendation mixes</title>
+<link>https://immerle.com/blog/scrobbling-recommendation-mixes/</link>
+<guid>https://immerle.com/blog/scrobbling-recommendation-mixes/</guid>
+<pubDate>Thu, 08 Oct 2026 00:00:00 GMT</pubDate>
+<description>Immerle v0.0.10 sends your plays to ListenBrainz and Last.fm, and brings daily mixes picked from what you listen to.</description>
+</item>
+<item>
+<title>iml, a music player for your terminal</title>
+<link>https://immerle.com/blog/iml-terminal-music-player/</link>
+<guid>https://immerle.com/blog/iml-terminal-music-player/</guid>
+<pubDate>Sun, 19 Jul 2026 00:00:00 GMT</pubDate>
+<description>iml plays the music of your Immerle server from a terminal, on macOS, Linux and Windows. Ready-made binaries now come with every release.</description>
+</item>
+<item>
+<title>Import your Bandcamp purchases into your own library</title>
+<link>https://immerle.com/blog/import-bandcamp-purchases/</link>
+<guid>https://immerle.com/blog/import-bandcamp-purchases/</guid>
+<pubDate>Sun, 19 Jul 2026 00:00:00 GMT</pubDate>
+<description>Connect your Bandcamp account to Immerle and bring the albums you bought into your self-hosted library, in FLAC when it is available.</description>
+</item>
+<item>
+<title>Play on one device, control it from another</title>
+<link>https://immerle.com/blog/multi-device-playback/</link>
+<guid>https://immerle.com/blog/multi-device-playback/</guid>
+<pubDate>Sat, 18 Jul 2026 00:00:00 GMT</pubDate>
+<description>Immerle v0.0.7 syncs the queue and position between your devices and lets one control another. Also new: Hall of Fame, charts and concert alerts.</description>
+</item>
+<item>
+<title>Radio, podcasts and offline listening</title>
+<link>https://immerle.com/blog/radio-podcasts-offline/</link>
+<guid>https://immerle.com/blog/radio-podcasts-offline/</guid>
+<pubDate>Sun, 21 Jun 2026 00:00:00 GMT</pubDate>
+<description>Immerle v0.0.5 adds internet radio, podcasts, offline downloads, smart playlists, synced lyrics, a yearly Wrapped and LDAP sign-in.</description>
+</item>
+<item>
+<title>Introducing Immerle, a self-hosted music server</title>
+<link>https://immerle.com/blog/introducing-immerle/</link>
+<guid>https://immerle.com/blog/introducing-immerle/</guid>
+<pubDate>Thu, 18 Jun 2026 00:00:00 GMT</pubDate>
+<description>The first release of Immerle: an open source music server with its own web app, Subsonic support, an on-demand catalog and listening sessions.</description>
+</item>
+</channel>
+</rss>

@@ -1,0 +1,52 @@
+# Immerle
+
+> Immerle is a free, open source (AGPL-3.0), self-hosted music server. It has its own web, desktop (macOS, Windows, Linux) and Android apps, a terminal client called iml, and it supports the Subsonic / OpenSubsonic API.
+
+It runs as a single Go binary or a Docker image (ghcr.io/immerle/immerle, amd64 and arm64), with SQLite or Postgres. Source code: https://github.com/immerle/immerle
+
+## Docs
+
+- [What is Immerle? The self-hosted music server](https://immerle.com/docs/index.md): Immerle is a free, open source, self-hosted music server with its own web, desktop and Android apps, a terminal client and Subsonic support.
+- [Quick start: run Immerle with Docker Compose](https://immerle.com/docs/get-started/quick-start/index.md): Run a self-hosted music server in a few minutes: a ready-made Docker Compose file with Immerle, Postgres and daily database backups.
+- [Choosing a client](https://immerle.com/docs/get-started/choosing-a-client/index.md): Install the Immerle app on macOS, Windows, Linux or Android, use the iml terminal client, or keep your Subsonic client.
+- [The 5 commandments of security](https://immerle.com/docs/get-started/security/index.md): Five rules to run Immerle safely: use a VPN, put a reverse proxy in front, change the admin password, keep it updated and back it up.
+- [Install Immerle with Docker or from source](https://immerle.com/docs/installation/index.md): Install the Immerle music server with Docker, Docker Compose or from source, on amd64 or arm64, with SQLite or Postgres.
+- [Configuration](https://immerle.com/docs/configuration/index.md): How Immerle is configured: a few environment variables at startup, and everything else live from the admin settings.
+- [Environment variables](https://immerle.com/docs/configuration/bootstrap/index.md): Every Immerle environment variable: port, authentication, first admin account, SQLite or Postgres database, logging and library paths.
+- [Runtime settings](https://immerle.com/docs/configuration/runtime/index.md): Settings Immerle applies without a restart: providers, library scans, transcoding, CORS and token lifetime, managed by an admin.
+- [LDAP authentication](https://immerle.com/docs/configuration/ldap/index.md): Sign in to Immerle with LDAP: simple bind setup, automatic account creation, and what it means for Subsonic clients.
+- [Connecting clients](https://immerle.com/docs/clients/index.md): Connect to Immerle from its web, desktop and Android apps, the iml terminal client, or Subsonic clients such as Symfonium, Supersonic and DSub.
+- [Compare clients](https://immerle.com/docs/clients/compare/index.md): Compare the Immerle app, the iml terminal client and Subsonic clients: platforms, features, multi-device sync and resource use.
+- [On-demand catalog](https://immerle.com/docs/features/on-demand-providers/index.md): Stream music you do not own yet from Jamendo, Internet Archive, Free Music Archive or your own HTTP provider, saved on first play.
+- [Discovery playlists, Wrapped and Hall of Fame](https://immerle.com/docs/features/discovery/index.md): Automatic genre, decade, chart and personal playlists, recommendation mixes, a yearly Wrapped and a top tracks ranking on your own server.
+- [Sonic analysis: BPM, key and mood](https://immerle.com/docs/features/sonic/index.md): Immerle analyzes tempo, key, energy and timbre locally to power track radio, autoplay, mood playlists, Auto-DJ and duplicate detection.
+- [Social features](https://immerle.com/docs/features/social/index.md): Listen together in sync with Jam sessions, share links, build collaborative playlists and follow activity on your own music server.
+- [Import Spotify and Deezer playlists](https://immerle.com/docs/features/playlist-import/index.md): Import public Spotify and Deezer playlists into your self-hosted music server, and review the tracks that were not matched.
+- [Federation](https://immerle.com/docs/features/federation/index.md): Link Immerle servers through an immerle-hub to share public playlists between instances. Optional and off until you link.
+- [Import your Bandcamp purchases](https://immerle.com/docs/features/purchase-import/index.md): Connect your Bandcamp account and import the albums and tracks you bought into your self-hosted library, in FLAC when available.
+- [Scrobble to ListenBrainz and Last.fm](https://immerle.com/docs/features/scrobbling/index.md): Send your plays from Immerle to ListenBrainz, Last.fm or both. Setup for admins and for each listener.
+- [Concert discovery](https://immerle.com/docs/features/concert-discovery/index.md): Get told when your most played artists have a show coming up near you, using Ticketmaster, Skiddle and Eventim.
+- [Internet radio and podcasts](https://immerle.com/docs/features/radio-podcasts/index.md): Listen to built-in internet radio stations and subscribe to podcasts from your self-hosted music server.
+- [Architecture & development](https://immerle.com/docs/developers/architecture/index.md): How Immerle is built: a Go server with an embedded web app, its packages, storage, streaming and background jobs.
+- [Subsonic API](https://immerle.com/docs/developers/subsonic-api/index.md): The Subsonic and OpenSubsonic methods Immerle supports, how to call them and how to authenticate.
+- [Custom content provider](https://immerle.com/docs/developers/custom-provider/index.md): Build an HTTP content provider for Immerle: the endpoints to implement, the capabilities contract and the configuration schema.
+- [Troubleshooting](https://immerle.com/docs/troubleshooting/index.md): Fix slow or stalled Immerle pages during a Jam: why browsers limit connections over HTTP/1.1 and how a reverse proxy with HTTP/2 solves it.
+- [Questions and answers about Immerle](https://immerle.com/docs/faq/index.md): Short answers about Immerle: price, supported devices, audio formats, Subsonic clients, Raspberry Pi, iOS, Spotify import, privacy and backups.
+
+## What's new
+
+- [A new look, and your whole library in view](https://immerle.com/blog/new-look-library-browsing/index.md): 2026-12-24. Immerle v0.0.17 brings a new design, pages for all your albums, artists and genres, instant library search and keyboard control on the web.
+- [Immerle now listens to your music](https://immerle.com/blog/sonic-analysis/index.md): 2026-10-28. Sonic analysis measures tempo, key and energy on your own server, and powers track radio, mood playlists, endless queues and Auto-DJ.
+- [Streaming that adapts to your network](https://immerle.com/blog/adaptive-streaming-quality/index.md): 2026-10-19. Immerle v0.0.13 lowers the quality on slow networks without cutting the music, and starts playing before a conversion is finished.
+- [Scrobbling and recommendation mixes](https://immerle.com/blog/scrobbling-recommendation-mixes/index.md): 2026-10-08. Immerle v0.0.10 sends your plays to ListenBrainz and Last.fm, and brings daily mixes picked from what you listen to.
+- [iml, a music player for your terminal](https://immerle.com/blog/iml-terminal-music-player/index.md): 2026-07-19. iml plays the music of your Immerle server from a terminal, on macOS, Linux and Windows. Ready-made binaries now come with every release.
+- [Import your Bandcamp purchases into your own library](https://immerle.com/blog/import-bandcamp-purchases/index.md): 2026-07-19. Connect your Bandcamp account to Immerle and bring the albums you bought into your self-hosted library, in FLAC when it is available.
+- [Play on one device, control it from another](https://immerle.com/blog/multi-device-playback/index.md): 2026-07-18. Immerle v0.0.7 syncs the queue and position between your devices and lets one control another. Also new: Hall of Fame, charts and concert alerts.
+- [Radio, podcasts and offline listening](https://immerle.com/blog/radio-podcasts-offline/index.md): 2026-06-21. Immerle v0.0.5 adds internet radio, podcasts, offline downloads, smart playlists, synced lyrics, a yearly Wrapped and LDAP sign-in.
+- [Introducing Immerle, a self-hosted music server](https://immerle.com/blog/introducing-immerle/index.md): 2026-06-18. The first release of Immerle: an open source music server with its own web app, Subsonic support, an on-demand catalog and listening sessions.
+
+## Optional
+
+- [Everything in one file](https://immerle.com/llms-full.txt): all the pages above
+- [API reference](https://immerle.com/api/): the native REST API
+- [Releases](https://github.com/immerle/immerle/releases): downloads and changelogs

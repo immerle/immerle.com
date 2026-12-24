@@ -1,0 +1,2527 @@
+# Immerle
+
+> Immerle is a free, open source (AGPL-3.0), self-hosted music server. It has its own web, desktop (macOS, Windows, Linux) and Android apps, a terminal client called iml, and it supports the Subsonic / OpenSubsonic API.
+
+It runs as a single Go binary or a Docker image (ghcr.io/immerle/immerle, amd64 and arm64), with SQLite or Postgres. Source code: https://github.com/immerle/immerle
+
+---
+
+# What is Immerle? The self-hosted music server
+
+Source: https://immerle.com/docs/
+
+**Your music, self-hosted, and it sings.**
+
+Immerle is a self-hosted music server with its own **app** (web, desktop, iOS, Android)
+and a **terminal client** (`iml`) for the full feature set, plus fluent
+**Subsonic / OpenSubsonic** support, so clients you already use (Supersonic,
+Symfonium, DSub, and friends) work too, as a fallback.
+
+It ships as one small **Go binary** with **SQLite** out of the box (Postgres if
+you outgrow it). Drop in your music, hit play.
+
+![The Immerle web app home screen](https://immerle.com/img/screenshots/home.webp)
+
+## What you get
+
+- 📱 **Its own app + a terminal client**: the web app is embedded in the
+  server binary, no separate install; `iml` plays music from a terminal
+  without the memory footprint of a GUI app, good for gaming sessions.
+- 🎧 **Also works with your Subsonic clients**: browsing, search, streaming,
+  transcoding, playlists, scrobbling, now-playing.
+- 🔁 **Multi-device playback**: pick up where another device left off, or
+  cast to one and control it remotely, Spotify-Connect style.
+- 🌍 **On-demand catalog**: pluggable providers (Jamendo, Internet Archive, and
+  your own HTTP providers) stream tracks you don't own yet, progressively on
+  first play.
+- ✨ **Discovery & Hall of Fame**: auto-generated genre/decade/trending/chart
+  playlists, personal "made for you" lists, recommendation mixes (ReccoBeats,
+  ListenBrainz, Last.fm), a hand-curated top-tracks ranking and a yearly
+  *Wrapped*.
+- 🎛️ **Sonic analysis (opt-in)**: Immerle listens to your library itself
+  (tempo, key, energy, timbre, all local) to power a track radio and Subsonic
+  instant mix, endless queues, mood playlists, Auto-DJ, smart playlist rules
+  on BPM and key, and duplicate detection.
+- 📻 **Radio & podcasts**: curated internet radio stations per country, and
+  podcast feeds an admin subscribes from Apple Podcasts, Podcast Index and
+  other directories.
+- 📡 **Scrobbling**: push your plays to ListenBrainz and/or Last.fm.
+- 👯 **Social**: an activity feed with per-event privacy, a member directory,
+  collaborative or public playlists, and share links.
+- 🔊 **Jam sessions**: listen together, in sync, streamed live.
+- 📥 **Playlist import**: bring your playlists over (Spotify and Deezer), or
+  open public Spotify playlists on demand from search.
+- 🛍️ **Purchase import**: bring your own purchases in from Bandcamp (connect
+  your account, import the real files you paid for), with more stores planned.
+- 🔗 **Federation (opt-in)**: sync editorial & recommendation playlists via an
+  `immerle-hub`.
+- 🎫 **Concert discovery (opt-in)**: matches your top-listened artists against
+  upcoming shows near an admin-configured country, with a Home banner and a
+  notification when something new turns up.
+- 🎤 **Lyrics & karaoke**: reads embedded/sidecar lyrics from your files, and
+  falls back to [lrclib.net](https://lrclib.net/) for synced lyrics when a
+  track has none, highlighting the current line as it plays.
+
+![Synced lyrics on the Now playing screen](https://immerle.com/img/screenshots/now-playing.webp)
+
+## Next steps
+
+- [Get Started](https://immerle.com/docs/get-started/quick-start/): the simplest, safest way to
+  run it: Docker Compose, Postgres, no open ports, reached over a VPN.
+- [Installation](https://immerle.com/docs/installation/): every other way to get a server
+  running: SQLite, from source, custom setups.
+- [Configuration](https://immerle.com/docs/configuration/): bootstrap settings vs. runtime settings.
+- [Connecting clients](https://immerle.com/docs/clients/): the app, `iml`, or any Subsonic client.
+- [On-demand catalog](https://immerle.com/docs/features/on-demand-providers/): enable built-in providers, add your own, cleanup.
+- [Discovery & Hall of Fame](https://immerle.com/docs/features/discovery/): auto-generated playlists and the top-tracks ranking.
+- [Sonic analysis](https://immerle.com/docs/features/sonic/): track radio, autoplay, mood playlists, Auto-DJ and duplicates from a local audio analysis.
+- [Radio & podcasts](https://immerle.com/docs/features/radio-podcasts/): internet radio stations and podcast subscriptions.
+- [Scrobbling](https://immerle.com/docs/features/scrobbling/): push plays to ListenBrainz and/or Last.fm.
+- [Social features](https://immerle.com/docs/features/social/): activity, sharing, Jam sessions.
+- [Playlist import](https://immerle.com/docs/features/playlist-import/): bring playlists over from Spotify or Deezer, or browse Spotify playlists from search.
+- [Purchase import](https://immerle.com/docs/features/purchase-import/): connect Bandcamp and import what you bought.
+- [Concert discovery](https://immerle.com/docs/features/concert-discovery/): upcoming shows for your top artists.
+- [Federation](https://immerle.com/docs/features/federation/): sync playlists via an `immerle-hub`.
+- [Developers](https://immerle.com/docs/developers/architecture/): architecture, the native &
+  Subsonic APIs, and building a custom content provider.
+
+---
+
+# Quick start: run Immerle with Docker Compose
+
+Source: https://immerle.com/docs/get-started/quick-start/
+
+The simplest, safest way to run Immerle: **Docker Compose**, with **Postgres**
+instead of SQLite.
+
+:::info[Not a sysadmin? Read this]
+
+If you don't already know why "don't forward ports on your router" matters,
+follow this section as-is and don't deviate: every step is chosen to be the
+thing that's hardest to get wrong, not the thing with the most options. The
+[Installation](https://immerle.com/docs/installation/) and [Configuration](https://immerle.com/docs/configuration/)
+pages cover the other ways to run Immerle (SQLite, building from source,
+running behind your own reverse proxy…) once you want more control.
+
+:::
+
+## Run it
+
+Create a folder, drop your music under `music/`, and save this as
+`docker-compose.yml` next to it. Music, the database and daily Postgres
+backups each live in their own Docker volume rather than a host folder, more
+portable if you manage this stack from Portainer, Komodo or similar. The
+admin password below is generated fresh right now, reload this page for a
+different one:
+
+```yaml title="docker-compose.yml"
+services:
+  immerle:
+    image: ghcr.io/immerle/immerle:latest
+    ports:
+      - "4533:4533"
+    environment:
+      DATABASE_DRIVER: "postgres"
+      DATABASE_DSN: "postgres://immerle:immerle@postgres:5432/immerle?sslmode=disable"
+      LIBRARY_DATA_DIR: "/data"
+      LIBRARY_PATHS: "/music"
+      ADMIN_USERNAME: "admin"
+      ADMIN_PASSWORD: "change-me"
+    volumes:
+      - immerle-music:/music:ro
+      - immerle-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: immerle
+      POSTGRES_PASSWORD: immerle
+      POSTGRES_DB: immerle
+    volumes:
+      - immerle-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U immerle"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # Daily pg_dump, keeps the last 7 and prunes anything older.
+  backup:
+    image: prodrigestivill/postgres-backup-local:16
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: immerle
+      POSTGRES_USER: immerle
+      POSTGRES_PASSWORD: immerle
+      SCHEDULE: "@daily"
+      BACKUP_KEEP_DAYS: 7
+      BACKUP_KEEP_WEEKS: 0
+      BACKUP_KEEP_MONTHS: 0
+    volumes:
+      - immerle_backup:/backups
+    restart: unless-stopped
+
+volumes:
+  immerle-data:
+  immerle-pg:
+  immerle-music:
+  immerle_backup:
+```
+
+Start it, then copy your music into the `immerle-music` volume:
+
+```bash
+docker compose up -d
+docker run --rm -v immerle-music:/dest -v "$PWD/music":/src:ro alpine cp -a /src/. /dest/
+```
+
+Open `http://localhost:4533` on the same machine and sign in with `admin` /
+the password from the `ADMIN_PASSWORD` line above. That's it: the server,
+database and your library are all up, with the last 7 daily database backups
+always kept in the `immerle_backup` volume.
+
+## Next
+
+- [Choosing a client](https://immerle.com/docs/get-started/choosing-a-client/): connect and pick between the
+  Immerle app, `iml`, or a Subsonic client.
+
+---
+
+# Choosing a client
+
+Source: https://immerle.com/docs/get-started/choosing-a-client/
+
+The server from [Quick Start](https://immerle.com/docs/get-started/quick-start/) is running, now pick how you
+want to listen. See [Compare clients](https://immerle.com/docs/clients/compare/) for the full
+feature/platform breakdown.
+
+## Immerle app (recommended)
+
+**Web** needs nothing, it's already at `http://<host>:4533`. For everything
+else, grab the installer for your platform from the
+[latest release](https://github.com/immerle/immerle/releases/latest):
+
+**macOS**
+
+```bash
+# Apple Silicon
+curl -L -o Immerle.dmg https://github.com/immerle/immerle/releases/latest/download/Immerle-mac-arm64.dmg && open Immerle.dmg
+# Intel
+curl -L -o Immerle.dmg https://github.com/immerle/immerle/releases/latest/download/Immerle-mac-x64.dmg && open Immerle.dmg
+```
+
+**Windows**
+
+Download
+[Immerle-win-x64.exe](https://github.com/immerle/immerle/releases/latest/download/Immerle-win-x64.exe)
+and run it.
+
+**Linux**
+
+```bash
+# Debian/Ubuntu
+curl -L -o immerle.deb https://github.com/immerle/immerle/releases/latest/download/Immerle-linux-amd64.deb && sudo apt install ./immerle.deb
+# Any distro (AppImage)
+curl -L -o Immerle.AppImage https://github.com/immerle/immerle/releases/latest/download/Immerle-linux-x86_64.AppImage && chmod +x Immerle.AppImage && ./Immerle.AppImage
+```
+
+**iOS**
+
+Not published to an app store yet, build it yourself, see
+[Connecting clients](https://immerle.com/docs/clients/#the-immerle-app-recommended).
+
+**Android**
+
+Not on the Play Store yet: download
+[immerle.apk](https://github.com/immerle/immerle/releases/latest/download/immerle.apk)
+on your phone and install it (you'll need to allow installs from your browser
+or file manager).
+
+It's capability-aware and syncs playback across devices, see
+[Connecting clients](https://immerle.com/docs/clients/#the-immerle-app-recommended) for the
+details.
+
+## `iml` (terminal client)
+
+A single small binary, no GUI, barely touches memory or CPU, good for having
+music running in the background without competing with a game.
+
+**macOS**
+
+```bash
+# Apple Silicon
+curl -L https://github.com/immerle/immerle/releases/latest/download/iml-darwin-arm64.tar.gz | tar xz && sudo install -m 0755 iml* /usr/local/bin/iml
+# Intel
+curl -L https://github.com/immerle/immerle/releases/latest/download/iml-darwin-amd64.tar.gz | tar xz && sudo install -m 0755 iml* /usr/local/bin/iml
+```
+
+**Windows**
+
+Download
+[iml-windows-amd64.zip](https://github.com/immerle/immerle/releases/latest/download/iml-windows-amd64.zip)
+(or the [arm64 build](https://github.com/immerle/immerle/releases/latest/download/iml-windows-arm64.zip)),
+extract it, and run `iml.exe` from that folder.
+
+**Linux**
+
+```bash
+# amd64
+curl -L https://github.com/immerle/immerle/releases/latest/download/iml-linux-amd64.tar.gz | tar xz && sudo install -m 0755 iml* /usr/local/bin/iml
+# arm64
+curl -L https://github.com/immerle/immerle/releases/latest/download/iml-linux-arm64.tar.gz | tar xz && sudo install -m 0755 iml* /usr/local/bin/iml
+```
+
+Run `iml`, enter your server URL and credentials once, they're saved for next
+time. See [Connecting clients](https://immerle.com/docs/clients/#iml-terminal-client) for
+the keybindings.
+
+## A Subsonic/OpenSubsonic client you already use
+
+Point it at `http://<host>:4533` with your Immerle credentials. Works as a
+fallback: browsing, search, streaming, transcoding, playlists, scrobbling,
+but none of the Immerle-only features. See
+[Connecting clients](https://immerle.com/docs/clients/#subsonic--opensubsonic-clients) for
+tested clients (Supersonic, Symfonium, DSub).
+
+## Next
+
+- [The 5 commandments of security](https://immerle.com/docs/get-started/security/): read before you connect
+  from outside your home network.
+
+---
+
+# The 5 commandments of security
+
+Source: https://immerle.com/docs/get-started/security/
+
+You just got Immerle running in [Quick Start](https://immerle.com/docs/get-started/quick-start/). Before you
+connect a client from outside your home network, five things worth getting
+right.
+
+## 1. Prefer a VPN over a public port
+
+Putting Immerle straight on the public internet **is possible**, it's just an
+HTTP server, but it's not free: it means keeping up with security patches,
+watching logs, hardening the box it runs on, and reacting fast if a
+vulnerability shows up anywhere in the stack (Immerle, Postgres, Docker, the
+host OS). Skip that upkeep and an open port is a real risk, not a theoretical
+one, and it matters most if the machine is sitting in your home, on the same
+network as everything else you own.
+
+If you don't already do that kind of maintenance for other services, put
+Immerle behind a VPN instead and don't open a port for it at all:
+
+- **[Tailscale](https://tailscale.com/)** (recommended, easiest): install it
+  on the machine running Immerle and on your other devices, join the same
+  account (tailnet), and every device on it can reach
+  `http://<machine-name>:4533` as if it were on your home network. No port
+  forwarding, ever.
+- **[Pangolin](https://github.com/fosrl/pangolin)**, when you want a real
+  domain or need to share access with people outside your tailnet: a
+  self-hosted reverse-proxy/tunnel that runs on a small VPS you control, with
+  a lightweight agent on your Immerle machine connecting out to it. Still no
+  inbound port on your home router, but more setup than Tailscale (you need
+  that VPS), so reach for it only once "just give me a Tailscale link" isn't
+  enough.
+
+## 2. If you do expose it publicly, put a proxy in front of it
+
+Never point the internet straight at Immerle's port. Put a TLS-terminating
+reverse proxy (Traefik, Caddy, nginx…) in front instead, it gives you HTTPS
+and HTTP/2, which several live features (Jam, cross-device sync) need to stay
+responsive under a browser's per-origin connection limit. See
+[Troubleshooting](https://immerle.com/docs/troubleshooting/#pages-feel-slow--stall-while-a-jam-is-running)
+for why that limit matters and how the proxy fixes it.
+
+Immerle throttles password logins on its own: after 10 failed attempts within
+15 minutes, the username and the client IP are both locked until the window
+ends (the native API answers `429`, Subsonic clients get "wrong credentials").
+Devices already signed in with a token keep working. The client IP is read
+from `X-Forwarded-For`, so make sure your proxy sets that header itself rather
+than passing through whatever the client sent.
+
+## 3. Change the default admin password, and close the setup window
+
+The `docker-compose.yml` from Quick Start creates the admin account from
+`ADMIN_USERNAME`/`ADMIN_PASSWORD`, change `change-me` before you start it. If
+you'd rather use the interactive setup screen instead (leave those two
+variables unset), be aware it **self-locks the moment any user exists**, but
+until then anyone who reaches the server first can claim the admin account.
+Keep the instance off the network until setup is done, or set
+`AUTH_REQUIRE_SETUP_TOKEN=true`, see
+[First-run admin setup](https://immerle.com/docs/configuration/bootstrap/) for the details.
+
+## 4. Keep it updated
+
+`docker compose pull && docker compose up -d` picks up the latest Immerle
+image; do the same for the `postgres` image periodically. Watch the
+[releases page](https://github.com/immerle/immerle/releases) for anything
+security-relevant, this is the single biggest factor in whether exposing
+Immerle publicly (commandment 1) is actually safe for you.
+
+Doing that by hand forever is how updates stop happening. A few self-hosted
+options that automate it:
+
+- **[Renovate](https://docs.renovatebot.com/)** watches your
+  `docker-compose.yml` and opens a PR (or commits directly) whenever a newer
+  image tag is out, self-hostable as a Docker image or GitHub Action, no
+  external service required.
+- **[Komodo](https://komo.do/)** and **[Portainer](https://www.portainer.io/)**
+  manage and deploy your containers from a web UI, including pulling and
+  redeploying updated images on a schedule.
+
+Any of these still needs you to actually look at what changed once in a
+while, don't turn on auto-deploy and never check the logs again.
+
+## 5. Back up more than your music
+
+Your library files matter, but so does `LIBRARY_DATA_DIR` (metadata, images,
+on-demand cache), that's where your users, playlists, scrobbles and settings
+actually live, not just in the database. The Quick Start compose file already
+runs a `backup` container that `pg_dump`s Postgres daily and keeps the last 7
+in the `immerle_backup` volume, don't also rely on copying database files
+while the container is running. Copy `immerle_backup`, `immerle-data` and
+`immerle-music` off the host on a schedule (a cron job running `docker run
+--rm -v <volume>:/v -v $PWD/backups:/out alpine tar czf /out/<volume>.tgz -C
+/v .` per volume is enough for a home instance).
+
+## Next
+
+- [Installation](https://immerle.com/docs/installation/) and [Configuration](https://immerle.com/docs/configuration/)
+  cover every option in more depth once you're past the defaults above.
+
+---
+
+# Install Immerle with Docker or from source
+
+Source: https://immerle.com/docs/installation/
+
+Immerle is a single Go binary. Run it with Docker, or build it from source.
+
+## Docker (recommended)
+
+Run the published image, pointing it at your music folder:
+
+```bash
+docker run -d --name immerle \
+  -p 4533:4533 \
+  -v ./music:/music:ro \
+  -v immerle-data:/data \
+  -e ADMIN_USERNAME=admin \
+  -e ADMIN_PASSWORD=change-me \
+  ghcr.io/immerle/immerle:latest
+```
+
+The server comes up on **http://localhost:4533**, with that admin account
+already created: sign in with it right away. Omit the two `ADMIN_*`
+variables to get an interactive setup screen in the web UI instead. See
+[Configuration](https://immerle.com/docs/configuration/bootstrap/) for the full list of bootstrap variables.
+
+### Docker Compose
+
+For a persistent setup, a Compose file is more convenient:
+
+```yaml title="docker-compose.yml"
+services:
+  immerle:
+    image: ghcr.io/immerle/immerle:latest
+    ports:
+      - "4533:4533"
+    environment:
+      PORT: "4533"
+      DATABASE_DRIVER: "sqlite"
+      DATABASE_DSN: "/data/immerle.db"
+      LIBRARY_DATA_DIR: "/data"
+      LIBRARY_PATHS: "/music"
+      AUTH_REQUIRE_SETUP_TOKEN: "false"
+      # ADMIN_USERNAME: "admin"
+      # ADMIN_PASSWORD: "change-me"
+    volumes:
+      - ./music:/music:ro
+      - immerle-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4533/ping"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  immerle-data:
+```
+
+Then:
+
+```bash
+docker compose up -d
+```
+
+Uncomment `ADMIN_USERNAME`/`ADMIN_PASSWORD` above to have the admin account
+created automatically, same as the plain `docker run` example.
+
+## From source
+
+You'll need **Go 1.26+** and `ffmpeg` / `ffprobe` on your `PATH` (for
+transcoding, duration probing and on-demand tag embedding).
+
+```bash
+make build
+cp .env.example .env   # edit as needed
+./bin/immerle          # auto-loads .env (or pass -env path/to/.env)
+```
+
+## Verify
+
+Once it's running, point any Subsonic client at `http://<host>:4533` with the
+credentials you just created, see [Connecting clients](https://immerle.com/docs/clients/).
+
+:::tip[Deploying beyond localhost]
+
+For anything past local testing, put a TLS-terminating reverse proxy (Traefik,
+Caddy, nginx…) in front of Immerle rather than exposing port 4533 directly:
+it also gets you HTTP/2 for free, which matters once you use live features
+like Jam. See [Troubleshooting](https://immerle.com/docs/troubleshooting/#pages-feel-slow--stall-while-a-jam-is-running)
+for why that's worth doing and how it works.
+
+:::
+
+---
+
+# Configuration
+
+Source: https://immerle.com/docs/configuration/
+
+Immerle splits configuration in two:
+
+- **[Bootstrap settings](https://immerle.com/docs/configuration/bootstrap/)**: a handful of values read from the
+  environment (or a `.env` file) at startup. Changing them needs a
+  **restart**.
+- **[Runtime settings](https://immerle.com/docs/configuration/runtime/)**: everything else (providers, scan
+  cadence, transcoding, CORS, device-token TTL, federation…), managed by an
+  admin via the API and stored in `data/configuration.yaml`. No restart
+  needed.
+
+LDAP login is a third, optional piece, configured entirely at runtime: see
+[LDAP authentication](https://immerle.com/docs/configuration/ldap/).
+
+---
+
+# Environment variables
+
+Source: https://immerle.com/docs/configuration/bootstrap/
+
+A handful of values read from the environment (or a `.env` file) at startup.
+Changing them needs a **restart**.
+
+Copy `.env.example` to `.env`; real environment variables take precedence.
+
+```bash
+# --- HTTP server ---
+PORT=4533
+
+# --- Auth ---
+# If unset, a random secret is generated at startup and persisted.
+# AUTH_SECRET=
+AUTH_REQUIRE_SETUP_TOKEN=false   # gate first-run admin behind a startup token (see note below)
+# Optional: create the first admin from these instead of the setup UI (see note
+# below). Both must be set together, or neither.
+# ADMIN_USERNAME=
+# ADMIN_PASSWORD=
+
+# --- Database ---
+DATABASE_DRIVER=sqlite
+DATABASE_DSN=immerle.db
+# For Postgres:
+#   DATABASE_DRIVER=postgres
+#   DATABASE_DSN=postgres://immerle:immerle@localhost:5432/immerle?sslmode=disable
+
+# --- Logging ---
+LOG_LEVEL=info     # debug | info | warn | error
+# Output is always structured JSON, streamable live from the admin UI.
+
+# --- Library ---
+LIBRARY_PATHS=/music
+LIBRARY_DATA_DIR=data
+```
+
+:::info[First-run admin setup]
+
+`AUTH_REQUIRE_SETUP_TOKEN` defaults to `false` on purpose. The first time the
+server starts with no users, `POST /api/v1/setup` lets you create the admin
+account straight from the web UI, no token to copy out of the logs. This keeps
+onboarding simple for non-technical, self-hosting users.
+
+The setup endpoint **self-locks the moment any user exists**, so it can only be
+used once. The only exposure window is between the instance first becoming
+reachable on the network and you finishing setup: if someone reaches it before
+you do, they could claim the admin account.
+
+If your instance is exposed to the public internet before you've initialized it,
+either set `AUTH_REQUIRE_SETUP_TOKEN=true` (the server then prints a one-time
+token you must supply to create the admin) or keep the instance off the public
+network until setup is complete.
+
+For fully automated deployments (Docker, IaC) with no interactive setup step,
+set `ADMIN_USERNAME`/`ADMIN_PASSWORD` instead: the server creates that admin
+account at startup, before serving traffic, and skips the setup UI/token
+entirely. Like the setup endpoint, this only ever applies while the server has
+no users; safe to leave set permanently, it's a no-op on every later restart.
+
+:::
+
+---
+
+# Runtime settings
+
+Source: https://immerle.com/docs/configuration/runtime/
+
+Everything beyond [bootstrap](https://immerle.com/docs/configuration/bootstrap/): providers, scan cadence,
+transcoding, CORS, device-token TTL, federation… Managed by an admin via the
+API and persisted in `data/configuration.yaml`. No restart needed.
+
+| Area      | Endpoint                |
+| --------- | ----------------------- |
+| Settings  | `GET/POST /admin/settings`  |
+| Providers | `GET/POST /admin/providers` |
+| Cleanup   | `GET/POST /admin/cleanup`   |
+
+Providers (including built-ins like Jamendo and their credentials) are **not**
+set in `.env`. Jamendo, for instance, is seeded disabled with a
+`{"params":{"client_id":"<token>"}}` config to fill in and enable from the admin
+UI. See [On-demand catalog](https://immerle.com/docs/features/on-demand-providers/) for how
+providers work, or
+[Building a custom content provider](https://immerle.com/docs/developers/custom-provider/) for
+the config schema and the `/capabilities` contract used to add an HTTP
+provider.
+
+---
+
+# LDAP authentication
+
+Source: https://immerle.com/docs/configuration/ldap/
+
+LDAP is an optional, runtime-configured login path managed from the admin UI
+(**Settings → LDAP**). It uses a direct **simple bind**, no service account, no
+search:
+
+| Field | Meaning |
+| ----- | ------- |
+| Enable LDAP | Master switch (off = local accounts only) |
+| Server URL | Directory endpoint, e.g. `ldaps://ldap.example.com:636` |
+| Bind DN template | DN built from the username via a single `%s`, e.g. `uid=%s,ou=people,dc=example,dc=com` |
+
+How it works:
+
+- **Local accounts are checked first**, then LDAP. So a local admin always
+  works even if the directory is down.
+- On the **first successful bind**, the LDAP user is provisioned a local account
+  automatically (needed for playlists, scrobbles and devices). It has no usable
+  local password: it can only ever authenticate through LDAP.
+- A successful bind is **cached in memory for 5 minutes**, so chatty clients
+  (notably Subsonic) don't hit the directory on every request. Disabling LDAP in
+  the UI takes effect immediately; a password change is honored within 5 minutes.
+
+:::warning Subsonic clients must use password auth with LDAP
+
+LDAP only works with credential logins that carry the **password**: the
+Immerle REST login (which then issues a device JWT) and Subsonic's **password
+mode** (`p=` / `p=enc:`).
+
+It **cannot** work with Subsonic **token auth** (`t=md5(password+salt)` + `s=`),
+which is the default for most clients. Token auth requires the server to recompute
+the hash from the stored plaintext password, but LDAP never exposes a password:
+the directory validates it during the bind. This is an inherent LDAP limitation,
+not specific to Immerle.
+
+**If you use LDAP, configure your Subsonic clients to send the password**
+(often labeled "plain password", "legacy auth", or "disable token auth"). Only
+do this over **HTTPS**, since the password is sent on every request.
+
+:::
+
+---
+
+# Connecting clients
+
+Source: https://immerle.com/docs/clients/
+
+Immerle ships two clients of its own: the **app** (web, desktop, iOS, Android) and
+**`iml`** (terminal), both built against Immerle's native API. That's where
+the full feature set lives: on-demand catalog & providers, Jam sessions,
+federation, Hall of Fame, discovery playlists, radio & podcasts, playlist and
+purchase import, offline downloads, live admin tools, and everything else this site documents.
+
+Subsonic/OpenSubsonic is also fully supported, so any client for that
+ecosystem works too, but the Subsonic API is an older, fixed protocol that
+was never designed for most of the above, so a Subsonic client only ever sees
+the "plain music server" subset. Treat it as a fallback for when you'd rather
+keep using an app you already have.
+
+See [Compare clients](https://immerle.com/docs/clients/compare/) for a side-by-side of what each option
+gets you, and [Choosing a client](https://immerle.com/docs/get-started/choosing-a-client/) for
+install links per platform.
+
+## The Immerle app (recommended)
+
+One codebase for **web, desktop (macOS, Windows, Linux), iOS and Android**.
+
+- **Web** needs nothing extra: the server embeds and serves it directly at
+  `http://<host>:4533`. Sign in with the account you created during
+  [installation](https://immerle.com/docs/installation/) and you're done.
+- **Desktop and Android** installers are attached to every
+  [release](https://github.com/immerle/immerle/releases/latest) (`.dmg`,
+  `.exe`, `.AppImage`/`.deb`, `immerle.apk`).
+- **iOS** isn't published to the App Store yet; build it yourself with EAS
+  (`npx eas build --profile production --platform ios`) or run a dev client
+  locally. See `ui/README.md` in the repo for the exact commands.
+
+It's *capability-aware*: it probes the server on connect and only shows the
+features that instance actually has enabled, so it degrades gracefully
+against an older server or one with things turned off, no broken buttons.
+
+### Multi-device playback
+
+Sign in on more than one device and the app keeps them in sync: the
+play queue, current track and position are shared, so picking up your phone
+resumes wherever your laptop left off. From the player, "cast to device"
+picks one device as the sole active player (the others pause instead of
+doubling audio), and the picking device keeps play/pause/skip/seek control
+over it remotely, same idea as Spotify Connect. Pick "Everywhere" to go back
+to every device playing independently.
+
+### Crossfade
+
+Under **Settings → Playback quality**, each listener picks how long one track
+blends into the next: off, or 2 to 12 seconds (4 by default, remembered per
+device). On web and desktop the two tracks overlap; on iOS and Android, where
+the player handles one track at a time, the end fades out and the next track
+fades in. Only a track ending on its own blends: skipping, seeking or
+pausing cuts the fade.
+
+## `iml`: terminal client
+
+A UI-less TUI: search songs/albums/playlists and play them without ever
+leaving the terminal. It renders text, not a GUI, so it barely touches memory
+or CPU, handy for just having music running in the background without
+competing with a game or anything else demanding for resources.
+
+Install it (Go 1.26+ needed to build), or grab a prebuilt binary from the
+[latest release](https://github.com/immerle/immerle/releases/latest), see
+[Choosing a client](https://immerle.com/docs/get-started/choosing-a-client/):
+
+```bash
+make install-cli   # go install ./cmd/iml, lands `iml` on your $GOBIN/$PATH
+```
+
+Run `iml`, enter your server URL and credentials once, the session is saved
+to `~/.immerle/config.json` and reused after that (`iml logout` clears it).
+
+| Key | Does |
+| --- | --- |
+| type | search (matches songs, albums *and* playlists, "Liked Songs" / "J'aime" included) |
+| `/song`, `/album`, `/playlist` | scope the search to one type |
+| `↑` / `↓`, `Enter` | move the selection, play it |
+| `Esc` / `/` | leave / focus the search bar (playback keys below only work outside it) |
+| `Space` | play / pause |
+| `n` | next track |
+| `+` / `-` | volume up / down |
+| `r` | cycle repeat: off → all → one |
+| `s` | toggle shuffle |
+| `q` | quit |
+
+## Subsonic / OpenSubsonic clients
+
+Point any compatible client at:
+
+- **Server / URL:** `http://<host>:4533`
+- **Username / Password:** your Immerle credentials
+
+Tested:
+
+- [Supersonic](https://github.com/dweymouth/supersonic) (desktop)
+- [Symfonium](https://symfonium.app/) (Android)
+- [DSub](https://github.com/daneren2005/Subsonic) (Android)
+
+Any other Subsonic/OpenSubsonic client should work for browsing, search,
+streaming, transcoding, playlists and scrobbling, just without the
+Immerle-only features listed above. If something doesn't work,
+[open an issue](https://github.com/immerle/immerle/issues).
+
+---
+
+# Compare clients
+
+Source: https://immerle.com/docs/clients/compare/
+
+|                                                | Immerle app                              | `iml`                                                          | Subsonic client                             |
+| ---------------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------- |
+| Platforms                                     | Web, iOS, Android, macOS, Windows, Linux  | macOS, Linux, Windows (terminal)                                  | Whatever the client supports                   |
+| On-demand catalog, Jam, federation, discovery | Yes                                        | No, search and playback only                                     | No                                              |
+| Multi-device sync / cast to device            | Yes                                        | No                                                                | No                                              |
+| Resource use                                  | A normal GUI app                          | Near zero, it's just text in a terminal                          | A normal GUI app                                |
+| Install                                       | Web needs nothing; desktop/mobile is a download | A single ~3 MB binary                                       | Whatever the client's own installer is          |
+| Best for                                      | Everyday full-featured use                | Background music that doesn't compete with a game for RAM/CPU    | Keeping a Subsonic client you already use       |
+
+See [Connecting clients](https://immerle.com/docs/clients/) for what each one is, and
+[Choosing a client](https://immerle.com/docs/get-started/choosing-a-client/) for install links
+per platform.
+
+---
+
+# On-demand catalog
+
+Source: https://immerle.com/docs/features/on-demand-providers/
+
+Beyond your own library, Immerle can search and stream tracks you don't own
+yet from pluggable **providers**: legal, no-DRM sources. The first listen
+streams progressively while the track is saved in the background; every later
+play is local, transcoded and seekable like anything else in your library.
+
+The on-demand catalog is always running: with no provider enabled it simply
+has nothing to search, equivalent to being off. There's no separate on/off
+switch for the feature itself: you manage it by enabling and disabling
+individual providers from the admin settings.
+
+## Built-in providers
+
+Shipped compiled into the binary, configured entirely from the admin
+settings. Credentials for a built-in live in its config there, never in
+`.env`:
+
+| Provider | Catalog | Credentials | Default |
+| -------- | ------- | ------------ | ------- |
+| Jamendo | Creative Commons, free authorized downloads | Client ID required | seeded, disabled until configured |
+| Internet Archive | Public domain, CC and artist-sanctioned live recordings | none | enabled |
+| Free Music Archive | freemusicarchive.org CC catalog | none | enabled, first in priority order |
+| Spotify Playlist | Public Spotify playlists in search, no tracks of its own ([details](https://immerle.com/docs/features/playlist-import/#spotify-playlists-in-search)) | none | disabled |
+
+Providers have a **priority order**, editable from the admin settings: the
+first *enabled* one is the one search and enrichment use. There's no separate
+"default provider" setting; reordering the list is how you choose.
+
+## Capabilities
+
+Each provider declares what it can do: **track search**, **artists & albums**
+(artist search, discographies, album tracklists, artist images),
+**playlists** and **playlist search**. The built-ins declare theirs in code,
+an HTTP provider in its `/capabilities` response.
+
+The provider's settings panel lists the capabilities it declares, each with a
+switch. A disabled capability is never called: with track search off, global
+search sends that provider no request at all, while its playlists (if enabled)
+still show up.
+
+## Dynamic (HTTP) providers
+
+Beyond the built-in ones, an admin can register **any HTTP service** as a
+provider (no rebuild, no restart). Immerle calls a small fixed set of
+endpoints on it and is otherwise content-neutral: it doesn't know or care
+what's behind the URL you point it at.
+
+This is the seam for plugging in a catalog you operate yourself, see
+[Building a custom content provider](https://immerle.com/docs/developers/custom-provider/) if
+you're writing one. A provider's name comes from its own capabilities
+response, not from what you type when adding it. Built-ins can be
+reconfigured, disabled and reordered the same way as a dynamic provider, but
+never deleted.
+
+## Progressive first play
+
+Streaming a remote track for the first time doesn't wait for a full download:
+the provider's bytes are teed to the client and to disk simultaneously, so
+playback starts immediately. That first stream is the provider's original
+audio, untranscoded; transcoding needs the whole file buffered first. The
+saved copy is tagged and scanned into your library in the background, so the
+next play resolves locally through the normal transcoding/seekable path.
+
+Search results merge your local library with the top-priority enabled
+provider's results, deduplicated. A local artist's page is also enriched with
+the rest of their discography from that provider, browsable and streamable
+on demand, even for albums you don't own.
+
+Seeking is disabled (with an explanatory hint in the app) for as long as a
+track is still streaming progressively: every play of an undownloaded track
+starts a fresh download from byte 0, so jumping ahead would just restart it.
+Once the background download finishes, replaying the track serves it locally
+and seeking works normally.
+
+## Artist avatars
+
+Artist pictures come from the same providers as everything else on demand:
+there's no separate avatar feature to enable. If an enabled provider can
+supply artist images, one is resolved, validated, cached locally and shown
+wherever an artist's picture appears. If none can, artists simply have no
+avatar; there's no toggle for this, it just works whenever a provider
+supports it.
+
+## Cleanup of unused downloads
+
+Provider-downloaded files don't accumulate forever. A background sweep
+(on by default: 30-day window, every 6 hours) deletes a downloaded track's
+file only when there's **no reason to keep it**: unplayed within the window,
+in no playlist, and neither the track nor its album starred by anybody.
+
+Only the file goes: the track stays in your library with its play counts,
+ratings and history, and is simply streamed from its provider again (and
+re-downloaded) the next time someone plays it. Anything you added manually is
+never touched, since there's no download job behind it to key the sweep on.
+The sweep can be toggled or run on demand from the admin settings.
+
+---
+
+# Discovery playlists, Wrapped and Hall of Fame
+
+Source: https://immerle.com/docs/features/discovery/
+
+Beyond your own library, Immerle surfaces a handful of automatically generated
+and curated playlists, plus a personal top-tracks ranking. None of it needs
+admin setup: it syncs itself in the background.
+
+![A generated chart playlist, Global Top 50](https://immerle.com/img/screenshots/top50.webp)
+
+## Auto-generated playlists
+
+Materialized as ordinary playlist rows (so they behave exactly like any other
+playlist, in the app or over Subsonic, nothing special to configure):
+
+- **Genre & decade playlists** ("Rock", "Rap", "1990s"…): public, read-only,
+  rebuilt daily from your local catalog.
+- **"Made for you"** (Home screen, private per user): *Top of your month*,
+  *On Repeat* (last 30 days), *Forgotten favorites* (starred tracks unplayed
+  for 90+ days or never played), and a random 30-track shuffle. Any list with
+  zero tracks is simply skipped.
+- **Mood playlists** (Calm, Focus, Melancholy, Energy, Party, Workout):
+  public, picked from the [sonic analysis](https://immerle.com/docs/features/sonic/#mood-playlists) when an
+  admin turns them on.
+- **Weekly trending**: public, the most-scrobbled tracks across all users in
+  the last 7 days.
+- **Chart playlists**: a worldwide chart plus five major markets (FR, US, GB,
+  DE, ES), synced weekly from Spotify's public chart data. Tracks resolve
+  lazily through your on-demand providers the same way a
+  [federated](https://immerle.com/docs/features/federation/) playlist does, no provider configured just
+  means those tracks aren't playable locally yet.
+
+## Recommendation mixes
+
+Private, per-user playlists picked by a third-party engine, refreshed daily
+alongside the others. The engine is credited on the cover and under the
+playlist title. Recommended tracks are kept as artist/title references and
+resolved lazily on first play (your library first, then your on-demand
+providers), so even a small library gets a populated list.
+
+| Playlist | Engine | Needs |
+| -------- | ------ | ----- |
+| **Découvertes** | [ReccoBeats](https://reccobeats.com/), seeded from your top tracks | nothing, keyless |
+| **Daily Jams**, **Weekly Jams**, **Weekly Exploration** | ListenBrainz's own generated playlists | the user's ListenBrainz token, see [Scrobbling](https://immerle.com/docs/features/scrobbling/#listenbrainz) |
+| **Mix Last.fm** | Last.fm track/artist similarity, seeded from your top tracks | the admin-configured Last.fm API key, see [Scrobbling](https://immerle.com/docs/features/scrobbling/#lastfm); no per-user connection needed |
+| **Mix discover** + up to 5 curated playlists | [immerle discover](#immerle-discover), from your last 90 days of plays | an admin opting in |
+
+## immerle discover
+
+[discover.immerle.com](https://discover.immerle.com/swagger/index.html) is a
+shared music catalog fed by charts and popular editorial playlists. It is off
+by default and nothing is sent to it until an admin turns it on from
+**Admin > Settings > immerle discover**. The server then registers itself (no
+account), and users are only ever sent as anonymous references, never names
+or emails.
+
+Once it is on, every feature below is on too, and each can be switched off
+separately:
+
+- **Scrobbles**: completed plays of users who have scrobbling enabled. The
+  suggestions below learn from them.
+- **Discover Mix**: the personal *Mix discover* playlist.
+- **Curated playlists for you**: the editorial playlists that overlap most
+  with what each user listens to (never charts), in their own Home section.
+- **Similar tracks**: backs Subsonic `getSimilarSongs` with library tracks
+  discover finds similar, when the [sonic radio](https://immerle.com/docs/features/sonic/) is off or the
+  track is not analyzed.
+
+A playlist whose feature is switched off is removed at the next daily sync.
+Deleting a user also deletes their plays from discover, even while it is
+switched off.
+
+## Wrapped
+
+A personal year-in-review: total listening, top tracks, artists and genres,
+and a per-month histogram for any calendar year, computed from your play
+history. On by default; an admin can switch it off from the admin settings.
+
+## Hall of Fame
+
+A personal, hand-curated top-tracks ranking (not a playlist, its own thing).
+Add any track to it from the track's context menu; the top 3 get a
+gold/silver/bronze podium, the rest a ranked list below, each optionally
+annotated with a short note (e.g. "listened to this in college"). Drag to
+reorder.
+
+Gated by an admin-togglable capability (`hallOfFame`, enabled by default,
+see [Connecting clients](https://immerle.com/docs/clients/) for how the app hides a feature
+entirely the moment an admin switches it off).
+
+---
+
+# Sonic analysis: BPM, key and mood
+
+Source: https://immerle.com/docs/features/sonic/
+
+An optional feature (**Admin → Settings → Audio analysis**) that listens to
+your library itself: Immerle decodes each track with ffmpeg and measures its
+tempo, key, energy and timbre, locally, without any external service. Those
+measures then power a track radio, endless queues, mood playlists, Auto-DJ,
+new smart playlist rules and duplicate detection.
+
+Everything is **off by default**. The analysis is the master switch; each
+feature built on it has its own toggle on top, so you turn on only what you
+want.
+
+| Toggle | What it does |
+| ------ | ------------ |
+| **Analyze the library** | Runs the analysis in the background. Required by every toggle below |
+| **Track radio** | "Start radio" on a track, album or artist; also answers `getSimilarSongs` for Subsonic clients |
+| **Autoplay** | Extends a queue about to run out with similar tracks |
+| **Mood playlists** | Publishes shared Calm, Focus, Melancholy, Energy, Party and Workout playlists |
+| **Auto-DJ** | Plays a playlist, or reorders the queue, for smooth transitions |
+| **Sonic duplicates** | Lists tracks that sound identical in **Admin → Library** |
+
+Smart playlist rules on BPM, energy, danceability and key are available as
+soon as the analysis runs; they need no toggle of their own.
+
+## The analysis
+
+- **What it needs**: ffmpeg, the same binary used for transcoding (it ships in
+  the Docker image). Without it the section shows a warning and nothing runs.
+- **What it decodes**: three 30-second excerpts per track (at 20 %, 50 % and
+  80 % of its length), downmixed to mono. The whole file is never read and no
+  audio is stored.
+- **What it measures**:
+  - **tempo** (BPM), from the rhythm of the onsets;
+  - **key** and **mode** (major/minor), also given in
+    [Camelot](https://mixedinkey.com/camelot-wheel/) notation (`8A`, `9B`…);
+  - **energy** (0 to 1, from loudness and brightness), **danceability**
+    (how clear the beat is) and **brightness**;
+  - a **sonic fingerprint** of 34 values (the measures above plus the
+    timbre) used to compare tracks.
+- **Cost**: well under a second per track on a desktop CPU, a few seconds on a
+  Raspberry Pi. The first pass over a large library takes hours there; it
+  runs in the background, one track at a time by default (raise **Tracks
+  analyzed in parallel** on a bigger machine), pauses during library scans
+  and resumes after a restart. Progress shows in the same settings section.
+- **Storage**: about 200 bytes per track (around 20 MB for 100,000 tracks).
+- **When it re-runs**: a track is analyzed again when its file changes, or
+  when an Immerle update improves the analysis. A file that can't be analyzed
+  is counted as failed and not retried until one of those happens.
+
+Tracks not downloaded yet (on-demand results) have nothing to decode: they
+join the analysis once they're in your library.
+
+## Track radio
+
+"Start radio" from a track's menu, or the radio button on an album or artist
+page, plays tracks that sound like it: the closest matches in the library, at
+most two per artist, with a little randomness so two radios from the same
+track differ. From a track, that track plays first.
+
+Subsonic clients get it too: `getSimilarSongs` / `getSimilarSongs2` (the
+"instant mix" of Symfonium, DSub and others) use the sonic radio once the
+seed is analyzed, and fall back to tracks of the same genre otherwise.
+
+## Autoplay
+
+When fewer than three tracks are left in the queue, the player adds 20 that
+sound like the last five played, so the music never stops. It stays out of
+the way on internet radio, while following a Jam, with repeat on, and on a
+device that only mirrors another one. Each listener can turn it off under
+**Settings** in the app once the admin has enabled it.
+
+## Mood playlists
+
+Six shared, public playlists, refreshed daily with the other
+[auto-generated playlists](https://immerle.com/docs/features/discovery/#auto-generated-playlists) and shown
+in the Home screen's "made for you" row:
+
+| Playlist | Picks |
+| -------- | ----- |
+| **Calm** | the least energetic tracks, not too danceable |
+| **Focus** | mid energy, little pulse |
+| **Melancholy** | minor key, low energy |
+| **Energy** | the most energetic tracks, 115 BPM and up |
+| **Party** | very danceable, energetic, 100 to 135 BPM |
+| **Workout** | energetic, 120 to 160 BPM |
+
+Energy and danceability thresholds are relative to your own library (Calm is
+the calmest part of *your* music), each playlist holds up to 100 tracks with
+at most three per artist, and a mood with fewer than 15 matching tracks gets
+no playlist. Turning the toggle off removes them.
+
+## Auto-DJ
+
+Orders tracks so each one flows into the next: close tempos (a half or
+double tempo counts as close), compatible keys on the Camelot wheel, and no
+sudden energy jumps. Two ways to use it:
+
+- on a playlist, the **Auto-DJ** button next to Play plays it in that order
+  (the playlist itself is unchanged);
+- in the queue, **Auto-DJ** reorders everything after the current track,
+  which keeps playing.
+
+Tracks not analyzed yet are kept at the end, in their original order. It
+pairs well with the [crossfade](https://immerle.com/docs/clients/#crossfade).
+
+## Smart playlist rules
+
+Smart playlists gain **Energy** and **Danceability** (0 to 100), **Key
+(Camelot)** and **Mode** rules, plus energy and danceability sorts. **BPM**
+now falls back on the analyzed tempo when a file has no BPM tag (the tag
+wins when present). A track not analyzed yet matches none of these rules.
+
+## Sonic duplicates
+
+**Admin → Library → Probable duplicates** lists groups of tracks that sound
+identical and last about as long: the same recording under other tags, or in
+another format. In each group the best copy (highest bitrate, then biggest
+file) is marked to keep; the others can be deleted from there. Nothing is
+deleted automatically. A different version of a song (radio edit, live) is
+not a duplicate.
+
+## Limits
+
+- **Tempo** can read as half or double the real one (85 instead of 170).
+  Auto-DJ treats those as matching, but a BPM smart rule may miss the track.
+- **Energy** is an estimate from loudness and brightness, not a model trained
+  on listening tests: a quiet but intense track can read as calm.
+- Voice and instruments aren't detected, so there's no "instrumental" mood;
+  Focus is about steadiness, not the absence of vocals.
+
+---
+
+# Social features
+
+Source: https://immerle.com/docs/features/social/
+
+Beyond streaming your own library, Immerle has a small social layer: an
+activity feed, playlists you can share or collaborate on, and synchronized
+listening sessions. All of it is opt-in per action: nothing is public by
+default.
+
+## Activity
+
+Plays, likes, playlist creations and similar actions feed an **activity
+feed**, each event tagged with a privacy level:
+
+| Privacy | Visible to |
+| ------- | ---------- |
+| Public | anyone |
+| Private | the author only |
+
+The **Social** screen (from the account menu) also lists every member of the
+instance, so you can open anyone's profile without waiting for them to show up
+in the feed. Only public identity (username, display name) is listed.
+
+A user's profile shows their identity, their public activity, and their
+public playlists. Your own account page is separate and always fully visible
+to you: it holds things a public profile never exposes, like your email
+address.
+
+## Collaborative & public playlists
+
+An owner opts a playlist into two independent things:
+
+- **Public**: visible to anyone browsing public playlists, but not
+  automatically added to anyone else's library.
+- **Collaborative**: specific people you choose can edit it.
+
+Discovering a public playlist doesn't add it to your library automatically:
+you **subscribe** to opt in, at which point it behaves like a normal,
+read-only playlist alongside your own. A subscriber can't modify it; in a
+Subsonic client, "removing" a subscribed playlist just unsubscribes you; the
+owner's copy is untouched.
+
+## Share links
+
+A share is a **public, unauthenticated** link to a single track, album or
+playlist, meant for sending to someone who doesn't have an account of their
+own. It can be given an expiry date, or left open indefinitely, and the owner
+can update or revoke it at any time.
+
+## Jam sessions
+
+A Jam is a host-controlled, synchronized listening session: everyone
+listening hears the same track at the same position in real time, streamed
+live. The host starts a session with a queue, anyone can join or leave
+freely, but only the host can change what's playing, seek, pause, or end the
+session for everyone. The host can also invite a specific user straight from
+their profile: the invitee gets a notification to join with one tap, but an
+invite is just a shortcut, not a requirement to join.
+
+---
+
+# Import Spotify and Deezer playlists
+
+Source: https://immerle.com/docs/features/playlist-import/
+
+Bring a playlist over from another service into a new Immerle playlist.
+Import is **source-pluggable**: Spotify and Deezer ship first, more sources
+can be added later without changing how import itself works.
+
+![A Spotify playlist import, with found, doubtful and missing tracks](https://immerle.com/img/screenshots/import.webp)
+
+The import runs in the background: a job is created immediately, and each
+source track is matched to your on-demand catalog one at a time, so a client
+can show live progress instead of waiting for the whole playlist.
+
+## Sources
+
+| Source | How it works | Requirements |
+| ------ | ------------- | ------------ |
+| Spotify | Fetched directly by your instance, it replays the same anonymous-access calls Spotify's own web player makes to read a public playlist | None: always available, no [federation](https://immerle.com/docs/features/federation/) hub or Spotify credentials needed |
+| Deezer | Fetched directly from Deezer's public API (no auth needed for public playlists) | None: always available |
+
+You can point an import at either a bare playlist id or a full playlist URL
+from the source service.
+
+## How a track resolves
+
+Each track in the source playlist is searched for across your enabled
+on-demand providers and scored by how closely the result matches. Depending
+on the outcome, a track ends up in one of four states:
+
+- **Matched**: a high-confidence result was found, downloaded and added to
+  the playlist automatically.
+- **Doubtful**: a candidate was found, but the match wasn't confident enough
+  to add automatically. It's held for you to review.
+- **Missing**: no candidate was found on any provider.
+- **Failed**: a search or download error occurred.
+
+Anything that isn't matched can be fixed by hand afterwards: either accept
+the flagged candidate as-is, or search again yourself with a different query
+and use that result instead. Either way, once resolved the track is
+downloaded and appended to the playlist just like a normal match.
+
+## Spotify playlists in search
+
+If you'd rather browse a Spotify playlist than import it, an admin can enable
+the built-in **spotify-playlist** provider in the
+[provider settings](https://immerle.com/docs/features/on-demand-providers/#built-in-providers) (disabled by
+default). Global search then also lists public Spotify playlists matching your
+query. The provider only brings playlists: it never serves tracks itself.
+
+Nothing is imported or downloaded up front:
+
+- **On demand**: opening a result shows the playlist read-only, with its real
+  name and cover. Its tracks resolve when you play them, local catalog first,
+  then your on-demand providers, just like a
+  [chart playlist](https://immerle.com/docs/features/discovery/#auto-generated-playlists).
+- **Keep it**: add it to your library to keep it. Kept playlists re-sync from
+  Spotify once a week (new tracks, renames, new cover). Playlists nobody kept
+  are removed after a week.
+- **Not in public discovery**: these playlists don't show up in public playlist
+  discovery. Users only reach them through search or their library.
+- **Light on Spotify**: search results are cached for a week, and an opened
+  playlist is only fetched again once it is a week old. Covers are fetched once
+  by your instance and served from its cache: clients never contact Spotify.
+
+---
+
+# Federation
+
+Source: https://immerle.com/docs/features/federation/
+
+Federation links your instance to an `immerle-hub`: an optional, opt-in
+connection that syncs playlists between instances, resolves tracks by a
+portable id even when you don't have the source instance's exact file, and
+lets you export anonymized listening stats. Nothing is federated until you
+link.
+
+There's no on/off toggle to look for: federation is active whenever your
+instance is linked, and idle otherwise.
+
+## Linking
+
+Linking is a two-step, admin-only process: you register your hub account
+with your instance, then the server does a one-time handshake with the hub
+that issues your instance a fixed identity and a unique, editable public
+handle. That identity is what lets other instances find and subscribe to
+you.
+
+The hub's own address is fixed by Immerle and isn't something you configure;
+only the parts specific to *your* instance are.
+
+## What syncs
+
+Two independent things, each with its own switch in the admin settings:
+
+- **Playlist sync**: your public, non-federated playlists are pushed to the
+  hub, so they can appear on other linked instances. Identical cover art
+  across instances isn't re-uploaded.
+- **Scrobble export**: your listening counts are aggregated per track, with
+  identity and timestamps dropped, so the hub can build aggregate stats
+  without ever seeing which instance or user played what.
+
+A federated playlist can reference a track by a portable identifier your
+instance doesn't have a local file for. Tapping it checks your library for
+that id and, if it's missing, searches your configured on-demand providers
+(no separate toggle). With no provider configured, such tracks just aren't
+playable locally.
+
+## Discovering other instances
+
+Once linked, you can search for other instances on the hub and subscribe to
+them. Subscribing surfaces their federated (public) playlists in your own
+library, read-only, the same way subscribing to a public playlist on your
+own server works.
+
+---
+
+# Import your Bandcamp purchases
+
+Source: https://immerle.com/docs/features/purchase-import/
+
+Bring music you've actually bought on another store into your library.
+Purchase import is **source-pluggable**: Bandcamp ships first; Qobuz is
+planned as a follow-up (it needs a different, more fragile auth scheme).
+
+Unlike [playlist import](https://immerle.com/docs/features/playlist-import/), this downloads the real
+audio file you paid for: there's no matching against on-demand providers,
+since providers like Jamendo or Internet Archive aren't the same music as
+what you bought.
+
+## Sources
+
+| Source | Auth | Status |
+| ------ | ---- | ------ |
+| Bandcamp | Your personal session cookie (pasted by you, Bandcamp has no OAuth for this) | Available |
+| Qobuz | A private app id/secret embedded in their apps | Planned |
+
+## Connecting Bandcamp
+
+Bandcamp doesn't offer an API key or OAuth flow for reading your own
+collection, so you connect by pasting your browser's session cookie:
+
+1. Log into [bandcamp.com](https://bandcamp.com) in a desktop browser.
+2. Open dev tools → Application (Chrome) or Storage (Firefox) → Cookies →
+   `https://bandcamp.com`.
+3. Copy the value of the cookie named `identity`.
+4. Paste it into Settings → Bandcamp purchases → Connect.
+
+Your instance validates the cookie immediately (a bad or expired cookie is
+rejected on the spot) and stores it **encrypted at rest**, the same
+mechanism the server already uses to store legacy Subsonic passwords
+reversibly. It is never returned by any API response.
+
+The cookie is a real, live login session: anyone with both your database
+and your instance's config secret could decrypt and use it. Treat it like a
+password, and disconnect if you ever suspect it's been exposed.
+
+Sessions aren't refreshable: if you log out everywhere, change your
+password, or Bandcamp otherwise invalidates it, the next import attempt
+fails and your connection is flagged "needs reconnect", just paste a fresh
+cookie.
+
+## How import works
+
+Opening the Bandcamp screen fetches your purchase collection live (nothing
+is cached or synced in the background). Tapping **Import** on an album or
+track queues a background job:
+
+1. The exact download link is resolved fresh at the moment the job runs
+   (Bandcamp has no way to look up a single purchased item, so this re-lists
+   your collection, expect it to take a little longer for large libraries).
+2. The best available format is picked automatically, in order: FLAC,
+   MP3 320, AAC, ALAC, MP3 V0, Vorbis, WAV, AIFF. There's no format picker.
+3. The file (a zip for an album, a single file for a track) downloads and is
+   extracted, then ingested exactly like a manual upload, same tag reading,
+   same per-user library. Bandcamp's own downloads are already well-tagged,
+   so no extra identification step is needed.
+
+Imports run one at a time, in the background: re-tapping Import on an
+already-queued or already-imported item is a no-op rather than a duplicate.
+
+---
+
+For the exact request/response shapes behind all of this, see the
+[OpenAPI reference](https://immerle.com/api/) (`GET /api/v1/me/purchases/bandcamp*`).
+
+---
+
+# Scrobble to ListenBrainz and Last.fm
+
+Source: https://immerle.com/docs/features/scrobbling/
+
+Every submitted play can be pushed to **ListenBrainz** and/or **Last.fm**,
+in addition to Immerle's own local play history. Both are per-user and opt-in
+(**Settings → Scrobble & suggestions**); connecting one doesn't require or
+affect the other, and a user can connect both at once: every play then fans
+out to whichever services they've set up.
+
+## ListenBrainz
+
+No admin setup needed. A user pastes their own personal token (found on
+[listenbrainz.org/settings](https://listenbrainz.org/settings)) into
+**Settings → Scrobble & suggestions**; it's validated live against
+ListenBrainz before being saved. The same token also powers the
+ListenBrainz-generated *Daily Jams*/*Weekly Jams*/*Weekly Exploration*
+playlists described in [Discovery](https://immerle.com/docs/features/discovery/), when ListenBrainz has
+generated them for that user.
+
+## Last.fm
+
+Last.fm's API requires an app-level key + shared secret (there's no
+per-user pasted-token equivalent), so this one needs a short admin setup
+first:
+
+1. Register an application at
+   [last.fm/api/account/create](https://www.last.fm/api/account/create):
+   any values work for the name/description/homepage, and the **callback
+   URL** field specifically is not used by Immerle's flow (see below), so
+   any valid URL satisfies the form.
+2. **Admin → Settings → Last.fm**: enable it and paste the API key and
+   shared secret Last.fm issued. Like the other API-key-gated features
+   (Concert discovery, Jamendo), it's disabled by default and hidden from
+   users until configured.
+
+Once enabled, each user connects their own account from **Settings →
+Scrobble & suggestions**:
+
+1. **Connect Last.fm** opens Last.fm's authorization page in the browser.
+2. After approving access there, the user comes back to Immerle and taps
+   **I've approved it** to complete the connection.
+
+This is Last.fm's "desktop" auth flow (a token is approved manually, then
+exchanged for a permanent session key) rather than the "web application"
+flow (an automatic redirect back via a callback URL). It was chosen
+deliberately: it works identically on web and native, and doesn't depend on
+a self-hosted instance having a fixed, publicly reachable URL to redirect
+back to.
+
+## Disconnecting
+
+Either service can be disconnected independently from **Settings → Scrobble
+& suggestions**; this only stops future scrobbles; it doesn't retract
+anything already submitted (neither ListenBrainz nor Last.fm support that).
+
+---
+
+# Concert discovery
+
+Source: https://immerle.com/docs/features/concert-discovery/
+
+An optional, runtime-configured feature (**Admin → Settings → Concert
+discovery**) that matches each user's top-listened artists against upcoming
+shows and surfaces the nearest one as a closable Home banner, with a toast
+when a new match is found. Disabled by default: like other API-key-gated
+features (Jamendo, Spotify charts), it needs configuration to be useful.
+
+| Field | Meaning |
+| ----- | ------- |
+| Enable | Master switch |
+| Country | The **single** country concert discovery searches near, instance-wide, not per user (a self-hosted instance is usually one household/group, not a global audience) |
+| Ticketmaster API key | Optional, only shown when Ticketmaster covers the selected country |
+| Skiddle API key | Optional, only shown when Skiddle covers the selected country |
+
+How it works:
+
+- Once a day (plus once immediately after enabling, and again whenever the
+  country changes), every user's top 10 artists over the last ~180 days are
+  searched against **every source that covers the selected country**, not
+  an ordered fallback that stops at the first hit, so a source with thin
+  coverage doesn't get starved by one that happened to find something
+  unrelated.
+- A match is kept per `(user, source, event)`: dismissing one is permanent,
+  even after later syncs re-find it. The Home banner only ever shows the
+  single nearest upcoming match.
+
+## Sources
+
+| Source | Needs a key | Covers |
+| ------ | ----------- | ------ |
+| **Ticketmaster** | Yes | US, GB, DE, ES, IT, NL, BE, IE, CA, AU, NZ, SE, NO, DK, FI, PL, AT, CH, MX, BR, TR, CZ |
+| **Skiddle** | Yes | GB, IE, ES, GR, PT |
+| **Eventim** | No | FR only |
+
+Coverage is a fixed list per source, not "try everywhere": checked directly
+against each API, outside these countries a source's real catalog is thin to
+nonexistent (Ticketmaster's Discovery API, for instance, has essentially no
+French listings, which is why Eventim exists specifically for France). A
+country the admin dropdown offers is always covered by at least one source;
+searching a country no source covers would silently sync nothing forever, so
+that combination isn't offered. The admin UI shows which sources apply to the
+currently selected country and hides API key fields for sources that don't.
+
+:::info[Why not per-user location?]
+
+Concert discovery originally used a per-user city field. In practice this
+didn't fit a self-hosted instance (usually one household, not users spread
+across cities) and free-text city names are ambiguous input for these APIs:
+a single admin-configured country, matched against each provider's
+structured country filter, is both simpler and more reliable.
+
+:::
+
+---
+
+# Internet radio and podcasts
+
+Source: https://immerle.com/docs/features/radio-podcasts/
+
+Beyond music files, Immerle plays live internet radio and podcasts, both from
+the app.
+
+![The Radio screen, stations grouped by country](https://immerle.com/img/screenshots/radio.webp)
+
+## Internet radio
+
+A curated set of stations ships **embedded in the binary**, grouped by country
+(France, Spain, UK, US, Switzerland, plus an international group), each with
+its logo bundled so nothing is hotlinked at runtime. Stations show up on their
+own Radio screen and in the global search; each user can like stations to
+keep them in a favorites list.
+
+An admin can add, edit or delete stations from the admin settings, and switch
+the whole feature off (it's on by default; the app hides Radio entirely when
+it's off).
+
+Adding a built-in station or country to Immerle itself is a one-folder change
+in the repo: a `stations.json` plus a `covers/` folder under `radio/<country>/`.
+
+## Podcasts
+
+Podcasts are subscribed **instance-wide by an admin**, then listened to by
+everyone: the server fetches each RSS feed, keeps the episode list refreshed,
+and streams episodes straight from the publisher. An episode can also be
+downloaded to the server so it plays locally from then on.
+
+To find a feed, the admin searches one of the built-in podcast directories
+(discovery only, the audio always comes from the publisher's own feed), or
+pastes a feed URL directly:
+
+| Directory | Credentials |
+| --------- | ----------- |
+| Apple Podcasts | none |
+| fyyd | none |
+| gpodder.net | none |
+| Podcast Index | API key + secret |
+| Listen Notes | API key |
+
+Directories are enabled and configured from the admin settings, like on-demand
+providers. For the exact endpoints, see the
+[OpenAPI reference](https://immerle.com/api/) (`/podcasts*`, `/admin/podcasts*`).
+
+---
+
+# Architecture & development
+
+Source: https://immerle.com/docs/developers/architecture/
+
+Immerle is a single Go binary with a layered internal structure and clear
+boundaries between them:
+
+```
+cmd/immerle              server entrypoint
+cmd/iml                  terminal client
+radio/                   built-in internet radio stations (embedded)
+ui/                      Expo app (web, Electron desktop, iOS, Android)
+internal/
+  app                    wiring
+  api/subsonic           Subsonic / OpenSubsonic handlers (XML + JSON)
+  api/immerle            native immerle extension handlers (JSON + SSE)
+  core                   business services shared by both APIs (auth, library,
+                         playback, playlists, activity, jam, now-playing, settings)
+  models                 domain entities
+  persistence            repositories (one per aggregate) over database/sql
+  stream                 audio streaming (range/seek), ffmpeg transcoding, cover art
+  platform/
+    config               bootstrap config (.env / environment)
+    logging              structured logging (slog)
+    db                   connection pool, goose migrations, dialect helpers
+    server               HTTP server with graceful shutdown
+  services/              background and feature services
+    scanner              filesystem walk, tag extraction, idempotent upserts
+    ondemand             on-demand catalog: remote search/browse, downloads,
+                         provider manager, download eviction
+      providers          pluggable catalog providers (jamendo, internet-archive,
+                         free-music-archive, http)
+    autoplaylists        genre/decade/personal/recommendation playlist sync
+    charts               chart playlists
+    spotifyplaylists     on-demand public Spotify playlists
+    importer             playlist import (Spotify, Deezer) and track matching
+    concerts             concert discovery (ticketmaster/skiddle/eventim sources)
+    sonic                local audio features, auto-DJ, moods
+    outbox               durable async job queue
+    federation           immerle-hub client
+  integrations/          clients for external APIs
+    bandcamp             purchase import
+    musicbrainz          metadata identification
+    listenbrainz, lastfm scrobbling and recommendation clients
+    discover             immerle-discover catalog and scrobbles
+    reccobeats           recommendation client
+    spotifyweb           Spotify public-data access
+    ticketmaster, skiddle, eventim  concert sources
+    lrclib               lyrics fallback (lrclib.net)
+    podcastsearch        podcast directory adapters
+  lib/                   small shared helpers
+    matching             track matching heuristics
+    lyrics               lyrics parsing (plain / LRC)
+    covergen             generated playlist covers
+```
+
+## Handlers, services and repositories
+
+The Subsonic and native API handlers are presentation layers. The shared
+application services (`core.Services`) are built once in `internal/app` and
+injected into both. A handler may call a repository directly only for a plain
+read or a CRUD write that carries no rule. Anything with authorization,
+validation, an invariant (e.g. built-in radio stations are read-only) or a side
+effect (activity, hub sync, outbox, external fetch) lives in a `core` service, so
+both protocols enforce it the same way.
+
+## How it grew
+
+| Milestone | Feature |
+|-----------|---------|
+| S0 | Foundations: config, logging, graceful shutdown, DB pool, migrations, `/ping`, CI, Docker |
+| S1 | Scanner: recursive walk, tag extraction (dhowden/tag + ffprobe), idempotent dedup, full + incremental (fsnotify/periodic) scans, rename-safe identity (MBID/hash) |
+| S2 | Subsonic browsing & search: auth (token/password), XML+JSON, `getArtists`/`getArtist`/`getAlbum`/`getAlbumList2`/`getSong`/`getGenres`/`getIndexes`/`getMusicFolders`, `search3`, `getCoverArt` (resize + cache), OpenSubsonic extensions |
+| S3 | Streaming & transcoding: `stream` (Range/seek) + `download`, ffmpeg profiles by `maxBitRate`/`format`, transcode cache, no leaked ffmpeg processes |
+| S4 | Multi-user: accounts (admin/non-admin), per-user star/rating/playcount, `scrobble`, `getNowPlaying`, playlists CRUD, server `get/savePlayQueue` |
+| S5 | On-demand catalog: pluggable `Provider` interface, async `download_jobs` queue with resume, download→tag→file layout→scan ingest, hooks in `search3` and streaming, strict MBID/hash dedup |
+| S6 | Immerle social: capability discovery, collaborative playlists, activity feed with privacy, shares, Jam sessions (SSE) |
+| S7 | Hub federation: opt-in registration, editorial/reco playlist sync, portable-id resolution (+ optional on-demand download), anonymized scrobble export, federated read-only playlists |
+
+## The native Immerle API
+
+Everything under `/api/v1/*` (accounts, social, providers, admin) is
+Immerle's own extension on top of the Subsonic surface, documented as an
+**OpenAPI 3.1** specification generated straight from handler annotations
+with [swaggo/swag v2](https://github.com/swaggo/swag):
+
+- `GET /openapi.json` / `GET /openapi.yaml`: the spec
+- `GET /swagger/`: interactive Swagger UI, served by the binary, no CDN
+- [API reference](https://immerle.com/api/): the same spec, browsable from this site
+
+Capability discovery is unauthenticated so client apps can detect what a
+server supports before logging in:
+
+```bash
+curl http://localhost:4533/api/v1/capabilities
+```
+
+Everything else authenticates the same way as Subsonic: `u`+`p`, `u`+`t`+`s`,
+a device JWT (`Authorization: Bearer`, from `POST /auth/sessions`), or a
+personal API token (`gsk_…`, also a Bearer or `?apiKey=`). See
+[Subsonic API](https://immerle.com/docs/developers/subsonic-api/) for the parameter reference and
+[On-demand catalog](https://immerle.com/docs/features/on-demand-providers/) /
+[Social features](https://immerle.com/docs/features/social/) / [Playlist import](https://immerle.com/docs/features/playlist-import/) /
+[Federation](https://immerle.com/docs/features/federation/) for what each area of the native API covers:
+those pages describe the *behavior*; regenerate/consult the OpenAPI spec for
+exact request/response shapes.
+
+Regenerate the spec after changing handler annotations (and keep it
+committed, CI enforces this):
+
+```bash
+make openapi        # regenerate internal/api/docs/swagger.{json,yaml}
+make openapi-check   # fail if the committed spec is stale
+```
+
+## Building and testing
+
+```bash
+make build       # compile ./bin/immerle
+make test         # run the suite
+make test-race    # with the race detector
+make lint         # golangci-lint
+make ci           # tidy + vet + lint + test + build
+```
+
+Tests that need real audio generate fixtures with `ffmpeg` and skip when it's
+not installed. Migrations (goose, embedded in the binary) apply automatically
+at startup; SQLite is the default backend, Postgres is supported for larger
+instances (`DATABASE_DRIVER=postgres`).
+
+Before opening a PR, run `make ci` (it must pass) and `make openapi` if you
+touched handler annotations, CI fails on a stale spec.
+
+---
+
+# Subsonic API
+
+Source: https://immerle.com/docs/developers/subsonic-api/
+
+Immerle implements two HTTP surfaces:
+
+- **Immerle REST API** (`/api/v1/*`): Immerle's own endpoints (accounts,
+  social, providers, admin…). These are documented in the
+  [API reference](https://immerle.com/api/).
+- **Subsonic / OpenSubsonic API** (`/rest/*`): the standard music API that
+  existing clients speak. It follows the upstream specification rather than a
+  bespoke schema, so it lives here instead of in the OpenAPI reference.
+
+## Calling convention
+
+Every method is a path under `/rest/`, callable with or without the legacy
+`.view` suffix:
+
+```
+GET /rest/ping
+GET /rest/getAlbum?id=123
+GET /rest/getAlbum.view?id=123
+```
+
+All methods are authenticated. Pass the standard Subsonic parameters on every
+request:
+
+| Param | Meaning |
+| ----- | ------- |
+| `u`   | Username |
+| `t` + `s` | Auth token (`md5(password + salt)`) and salt, preferred |
+| `p`   | Password (plaintext or `enc:` hex), legacy alternative to `t`+`s` |
+| `v`   | Protocol version the client targets |
+| `c`   | Client application name |
+| `f`   | Response format: `xml` (default), `json`, or `jsonp` |
+
+An Immerle API token may also be supplied via the `Authorization` header
+instead of `u`/`p`.
+
+:::warning LDAP users must use password auth
+If the account is backed by [LDAP](https://immerle.com/docs/configuration/ldap/), token
+auth (`t`+`s`) **cannot** work: the directory never exposes the plaintext the
+server would need to recompute `md5(password + salt)`. Configure the client to
+send the password (`p`) instead, and only over HTTPS.
+:::
+
+For full request/response schemas, see the upstream specs, Immerle aims to be
+compatible with them:
+
+- [OpenSubsonic API](https://opensubsonic.netlify.app/)
+- [Subsonic API](https://www.subsonic.org/pages/api.jsp)
+
+## Supported methods
+
+### System
+
+`ping` · `getLicense` · `getOpenSubsonicExtensions` · `getScanStatus` ·
+`startScan`
+
+### Browsing
+
+`getMusicFolders` · `getIndexes` · `getMusicDirectory` · `getGenres` ·
+`getArtists` · `getArtist` · `getAlbum` · `getSong` · `getArtistInfo` ·
+`getArtistInfo2` · `getAlbumInfo` · `getAlbumInfo2` · `getSimilarSongs` ·
+`getSimilarSongs2` · `getTopSongs` · `getVideos`
+
+### Album & song lists
+
+`getAlbumList` · `getAlbumList2` · `getRandomSongs` · `getSongsByGenre` ·
+`getStarred` · `getStarred2` · `getNowPlaying`
+
+### Searching
+
+`search` · `search2` · `search3`
+
+### Playlists
+
+`getPlaylists` · `getPlaylist` · `createPlaylist` · `updatePlaylist` ·
+`deletePlaylist`
+
+### Media retrieval
+
+`stream` · `download` · `getCoverArt` · `getLyrics` · `getLyricsBySongId`
+
+### Media annotation
+
+`star` · `unstar` · `setRating` · `scrobble`
+
+### Bookmarks & play queue
+
+`getBookmarks` · `getPlayQueue` · `savePlayQueue`
+
+### Sharing
+
+`getShares` · `createShare` · `updateShare` · `deleteShare`
+
+### User management
+
+`getUser` · `getUsers` · `createUser` · `updateUser` · `deleteUser` ·
+`changePassword`
+
+### Other
+
+`getInternetRadioStations` · `getChatMessages`
+
+---
+
+# Custom content provider
+
+Source: https://immerle.com/docs/developers/custom-provider/
+
+Immerle's on-demand catalog is pluggable. A **provider** is an external source
+of tracks Immerle doesn't own yet, searched, resolved and streamed
+progressively on first play. Jamendo and Internet Archive ship built in; you can
+add your own.
+
+There are two kinds:
+
+- **`builtin`**: compiled into the server (Go). Not something you add at runtime.
+- **`http`**: an out-of-process service you host anywhere, in any language.
+  Immerle calls fixed JSON-over-HTTP endpoints on it. **This is what you build.**
+
+Immerle is content-neutral: it knows nothing about your catalog. It just calls a
+few fixed paths under your base URL and unmarshals the JSON you return. This is a
+deliberate design choice: the provider interface lets you put **any** backend
+behind it, so Immerle never has to take a position on what your source is.
+
+:::warning[Your content, your responsibility]
+
+Because the provider system is content-neutral, it can be pointed at any source.
+That neutrality is purely technical and is **not** an endorsement of any
+particular use.
+
+**You (the operator of the provider and the server) are solely responsible**
+for ensuring you have the legal right to access, store and distribute whatever
+content you connect, and for complying with all applicable copyright and other
+laws in your jurisdiction. Immerle and its maintainers provide the mechanism
+only and **disclaim all responsibility and liability** for the content you
+choose to serve through it.
+
+:::
+
+## The contract
+
+Immerle issues plain **`GET` requests with query params only** (no request
+bodies) to fixed paths under your configured `endpoint` (any trailing slash is
+stripped). Every request carries the static **headers** and **query params** you
+set in the provider config (see [Config & auth](#config--auth)).
+
+- Any response status `>= 300` is an error, **except `404`**, which on an
+  optional endpoint means "not supported" and is silently treated as empty.
+- Metadata responses are capped at **8 MiB**, downloads at **1 GiB**.
+- Responses must be `application/json` (except `/download`, which returns raw
+  audio bytes).
+
+### The capabilities endpoint (mandatory)
+
+Every `http` provider **must** serve `GET /capabilities`. Immerle calls it when
+you add the provider (to derive its name and config form) and again to show its
+live version in the admin. The response:
+
+```json
+{
+  "version": 1,
+  "name": "mycatalog",
+  "config": {
+    "apikey":        { "type": "string", "where": "params", "required": true },
+    "Authorization": { "type": "string", "where": "headers", "required": false }
+  },
+  "trackSearch": true,
+  "artists": true,
+  "playlists": true,
+  "playlistSearch": true
+}
+```
+
+- `version`: the protocol version you implement. Must be **`1`** (the version
+  Immerle currently speaks); otherwise the provider is rejected.
+- `name`: the slug Immerle stores the provider under (`^[a-z0-9][a-z0-9_-]*$`).
+  **The admin doesn't type a name: this is it.**
+- `config`: the config fields you accept, keyed by field name. Each declares its
+  `type` (free-form, e.g. `"string"`), `where` the value travels (`"headers"` or
+  `"params"`), and whether it's `required`. Immerle generates the admin's config
+  form from this and, on save, rejects a config that's missing any required field.
+- `trackSearch`: optional, defaults to `true`. Set it to `false` if you don't
+  serve [`/search`](#other-required-endpoints) (a playlist-only provider): track
+  searches then never reach you. `/resolve` and `/download` stay required as
+  soon as you return tracks, playlists included.
+- `artists`: optional, defaults to `true`. Set it to `false` if you implement
+  none of the [artist/album endpoints](#optional-endpoints-richer-browsing).
+- `playlists`: optional, defaults to `false`. Set it to `true` if you implement
+  [`/playlists`](#optional-endpoints-richer-browsing): that's what tells Immerle
+  it's worth surfacing your playlists in search results at all.
+- `playlistSearch`: optional, defaults to `false`. Set it to `true` if you
+  implement [`/playlists/search`](#optional-endpoints-richer-browsing). Immerle
+  then delegates playlist search to you instead of filtering `/playlists` by name.
+
+Every capability you declare shows up as a switch in the provider's admin panel:
+an admin can turn any of them off, and Immerle then never calls the matching
+endpoints.
+
+### Other required endpoints
+
+These three make a usable provider.
+
+| Method & path | Query params | Response |
+| ------------- | ------------ | -------- |
+| `GET /search`   | `q`, `limit` | `{"results": [<Track>, …]}` |
+| `GET /resolve`  | `id`         | a bare `<Track>`, or `{"result": <Track>}` |
+| `GET /download` | `id`         | **raw audio bytes** (not JSON) |
+
+- `id` is the `providerTrackId` you returned from `/search`.
+- `/search` drops any track with an empty `providerTrackId`, so always set it.
+- On `/download`, only the request + status is retried (3× by default); once
+  bytes start flowing they are never replayed.
+
+### The Track shape
+
+```json
+{
+  "providerTrackId": "abc123",   // REQUIRED, your stable id for this track
+  "title": "Song title",
+  "artist": "Artist name",
+  "album": "Album name",
+  "albumArtist": "Album artist",
+  "trackNo": 1,
+  "discNo": 1,
+  "year": 2024,
+  "duration": 213,                // seconds
+  "genre": "Electronic",
+  "mbid": "",                     // MusicBrainz id, optional
+  "isrc": "",                     // International Standard Recording Code, optional
+  "providerArtistId": "art-42",   // optional, enables artist browsing
+  "coverImageUrl": "https://cdn.example.com/cover/abc.jpg",
+  "artistImageUrl": "https://cdn.example.com/artist/42.jpg",
+  "suffix": "mp3"                 // file extension; defaults to "mp3"
+}
+```
+
+Only `providerTrackId` is strictly required; rows without it are dropped. Image
+URLs must be absolute and publicly reachable.
+
+### Config & auth
+
+The provider `config` is a single JSON object with this shape (every key
+optional):
+
+```json
+{
+  "headers": { "Authorization": "Bearer your-secret" },
+  "params": { "apikey": "xyz" },
+  "quality": "lossless",
+  "timeoutSeconds": 60,
+  "downloadRetries": 3
+}
+```
+
+- **`headers`**: static HTTP headers added to every request (e.g. auth).
+- **`params`**: static query params appended to every request (e.g. an API
+  key as `?apikey=…`). They never override the protocol params (`q`/`limit`/`id`).
+- `quality` (free-form label), `timeoutSeconds` (per-call, default 60),
+  `downloadRetries` (default 3).
+
+Put credentials in `headers` or `params` and declare them in your
+[`/capabilities`](#the-capabilities-endpoint-mandatory) response so the admin
+form prompts for them. The same `headers`/`params` are sent on the
+`/capabilities` request too, so authenticated discovery works.
+
+:::note[Built-in providers use the same shape]
+Built-ins (Jamendo, Internet Archive…) read their tunables from `params` too,
+e.g. Jamendo's config is `{"params":{"client_id":"<token>","audioformat":"mp32"}}`.
+Their base URL is compiled in and is **not** configurable.
+:::
+
+### Optional endpoints (richer browsing)
+
+Implement these to enrich artist/album pages and surface your own playlists.
+**Return `404` on any you don't support**: that's how an `http` provider opts
+out of a capability.
+
+| Capability   | Method & path          | Params       | Response |
+| ------------ | ---------------------- | ------------ | -------- |
+| Search artists | `GET /artists`       | `q`, `limit` | `{"artists": [<Artist>]}` |
+| Artist albums  | `GET /artist/albums` | `id`, `limit`| `{"albums": [<Album>]}` |
+| Artist tracks  | `GET /artist/tracks` | `id`, `limit`| `{"results": [<Track>]}` |
+| Album tracks   | `GET /album/tracks`  | `id`, `limit`| `{"results": [<Track>]}` |
+| Artist image   | `GET /artist/image`  | `name`       | `{"imageUrl": "…"}` |
+| Playlists      | `GET /playlists`     | `limit`      | `{"playlists": [<Playlist>]}` |
+| Search playlists | `GET /playlists/search` | `q`, `limit` | `{"playlists": [<Playlist>]}` |
+
+```json
+// <Artist>
+{ "providerArtistId": "art-42", "name": "Artist", "albumCount": 3, "imageUrl": "…" }
+// <Album>
+{ "providerAlbumId": "alb-7", "title": "Album", "year": 2024, "coverImageUrl": "…" }
+// <Playlist>
+{ "providerPlaylistId": "pl-1", "name": "Editorial mix", "coverImageUrl": "…", "tracks": [<Track>, …] }
+```
+
+`/playlists` is what lets a provider's own playlists (editorial, curated,
+whatever it hosts) show up in Immerle's search results alongside local ones,
+but only if you also set `"playlists": true` in
+[`/capabilities`](#the-capabilities-endpoint-mandatory); otherwise it's never
+probed. If your catalog has more playlists than a single listing can carry,
+implement `/playlists/search` and set `"playlistSearch": true`: search results
+then come straight from your endpoint, ranked as you return them. Rows without a `providerPlaylistId`, and tracks within them without a
+`providerTrackId`, are dropped.
+
+## A minimal provider service
+
+Any language works; here it is in Node/Express. Implement the three required
+routes, honoring your auth header.
+
+```js
+const app = express();
+
+const AUTH = 'Bearer your-secret';
+
+// /capabilities is public (no auth) so Immerle can discover the provider.
+app.get('/capabilities', (_req, res) => {
+  res.json({
+    version: 1,
+    name: 'mycatalog',
+    config: {
+      Authorization: { type: 'string', where: 'headers', required: true },
+    },
+  });
+});
+
+app.use((req, res, next) =>
+  req.get('authorization') === AUTH ? next() : res.sendStatus(401));
+
+app.get('/search', async (req, res) => {
+  const { q, limit } = req.query;
+  const hits = await myCatalog.search(q, Number(limit) || 20);
+  res.json({
+    results: hits.map((t) => ({
+      providerTrackId: t.id,
+      title: t.title,
+      artist: t.artist,
+      album: t.album,
+      duration: t.seconds,
+      coverImageUrl: t.cover,
+      suffix: 'mp3',
+    })),
+  });
+});
+
+app.get('/resolve', async (req, res) => {
+  const t = await myCatalog.get(req.query.id);
+  if (!t) return res.sendStatus(404);
+  res.json({ result: { providerTrackId: t.id, title: t.title, artist: t.artist, duration: t.seconds, suffix: 'mp3' } });
+});
+
+app.get('/download', async (req, res) => {
+  const stream = await myCatalog.openAudio(req.query.id); // a readable stream
+  res.type('audio/mpeg');
+  stream.pipe(res);
+});
+
+// Opt out of browsing capabilities:
+app.get(['/artists', '/artist/albums', '/artist/tracks', '/album/tracks', '/artist/image', '/playlists', '/playlists/search'],
+  (_req, res) => res.sendStatus(404));
+
+app.listen(8080);
+```
+
+## Registering it
+
+Providers are admin-managed at runtime (see [On-demand catalog](https://immerle.com/docs/features/on-demand-providers/)).
+Adding one is a three-step flow: you never type a name or config by hand.
+
+**1. Create from the URL.** Send just the endpoint; no name, no config. The
+server calls your `/capabilities`, takes the declared `name`, seeds a config
+skeleton with every declared field set to `null`, and creates the provider
+**disabled**:
+
+```bash
+curl -X POST http://localhost:4533/api/v1/admin/providers \
+  -H 'Authorization: Bearer <admin-token>' \
+  -H 'Content-Type: application/json' \
+  -d '{ "endpoint": "https://my-provider.example.com" }'
+```
+
+If `/capabilities` is unreachable, advertises the wrong `version`, or returns a
+non-slug `name`, the create is rejected.
+
+**2. Fill the config.** Update the provider with the values for the declared
+fields (`config` is a **JSON string**). On save, the config is validated against
+`/capabilities`, a missing required field is rejected:
+
+```bash
+curl -X POST http://localhost:4533/api/v1/admin/providers \
+  -H 'Authorization: Bearer <admin-token>' -H 'Content-Type: application/json' \
+  -d '{
+    "name": "mycatalog",
+    "kind": "http",
+    "endpoint": "https://my-provider.example.com",
+    "config": "{\"headers\":{\"Authorization\":\"Bearer your-secret\"}}"
+  }'
+```
+
+**3. Enable it.** Enabling re-runs the capability check, so a provider with an
+incomplete config can't go live:
+
+```bash
+curl -X PUT http://localhost:4533/api/v1/admin/providers/mycatalog/enabled \
+  -H 'Authorization: Bearer <admin-token>' -H 'Content-Type: application/json' \
+  -d '{ "enabled": true }'
+```
+
+In the admin UI this is: **Add** (a dialog asking only for the URL) → the gear
+(a settings panel to fill the config) → the card's switch to enable.
+
+Other admin endpoints:
+
+| Method & path | Purpose |
+| ------------- | ------- |
+| `GET /admin/providers` | List providers (with live `active`/`builtin`/`deletable`/`version`) |
+| `PUT /admin/providers/order` | Reorder: `{"order": ["name1","name2",…]}` (lower = higher priority) |
+| `PUT /admin/providers/{name}/enabled` | `{"enabled": <bool>}` |
+| `DELETE /admin/providers/{name}` | Remove (http providers only; disable built-ins instead) |
+
+Search and enrichment use the **first enabled provider by order**. See the full
+schemas in the [API reference](https://immerle.com/api/).
+
+---
+
+# Troubleshooting
+
+Source: https://immerle.com/docs/troubleshooting/
+
+## Pages feel slow / stall while a Jam is running
+
+**Symptom:** the app is noticeably laggy: pages take a while to load,
+requests seem to queue up, specifically while you're hosting a
+[Jam](https://immerle.com/docs/features/social/) session (or otherwise have several live features active at
+once: cross-device play-queue sync, a Jam session, Jam invite notifications).
+
+**Cause:** each of those features keeps a **Server-Sent Events (SSE)**
+connection open for as long as it's relevant. Browsers cap concurrent
+connections to **~6 per origin** under **HTTP/1.1**, a limit enforced by the
+browser, not by Immerle. If Immerle is served over plain HTTP (the default,
+see below), a few always-open SSE streams plus normal page-load requests can
+hit that ceiling, and everything else queues behind the SSE connections until
+one frees up.
+
+**Fix: put the instance behind a TLS-terminating reverse proxy** (Traefik,
+Caddy, nginx…). Browsers negotiate **HTTP/2** automatically over TLS: a
+single multiplexed connection per origin, with a per-connection concurrent
+stream limit typically around 100 (server-configured), instead of 6 separate
+connections. This removes the practical ceiling entirely; no Immerle-side
+change is required.
+
+A few things worth knowing:
+
+- **The Immerle binary itself doesn't need TLS.** It keeps serving plain HTTP
+  internally: the proxy terminates TLS with the browser and forwards to
+  Immerle over a normal, un-encrypted connection on your network. You don't
+  need `PORT`, `.env`, or any server code changed; just put the proxy in front
+  and point it at Immerle's existing port.
+- **The certificate is the proxy's job**, not Immerle's; Traefik and Caddy can
+  both provision and renew Let's Encrypt certificates automatically with a
+  handful of lines of config; nginx needs them provided (e.g. via `certbot`).
+- **HTTP/2 is automatic once TLS is on**: Traefik and Caddy enable it by
+  default on their HTTPS entrypoints, no extra flag needed.
+- **HTTP/3 is not automatic** the same way. It runs over QUIC/UDP, which needs
+  explicit proxy configuration (a dedicated UDP entrypoint) even though the
+  proxy supports it; it doesn't just fall out of adding a certificate.
+- If you serve the web UI and the API from **different origins** (e.g. the
+  proxy on one domain, Immerle directly reachable on another), you'll also
+  need to allow that origin in `corsAllowedOrigins`, see
+  [Configuration](https://immerle.com/docs/configuration/runtime/).
+
+If you can't add a reverse proxy right now, the lag is cosmetic: playback and
+sync still work, requests just wait longer than they should behind the
+connection limit.
+
+---
+
+# Questions and answers about Immerle
+
+Source: https://immerle.com/docs/faq/
+
+## What is Immerle?
+
+Immerle is an open source music server that you run yourself. You point it at a
+folder of music and listen from its web, desktop and Android apps, from a
+terminal, or from any Subsonic client. It also adds what streaming services are
+known for: discovery playlists, listening together, a yearly recap and playback
+that follows you between devices.
+
+## Is it free?
+
+Yes. The code is on [GitHub](https://github.com/immerle/immerle) under the
+AGPL-3.0 license. There is no paid version and no account to create with us.
+
+## Can it replace Spotify?
+
+For the music you own, yes. Immerle does not come with a commercial catalog: it
+plays your files, plus free and legal sources such as Jamendo, Internet Archive
+and Free Music Archive through its [on-demand providers](https://immerle.com/docs/features/on-demand-providers/).
+You can [import your public Spotify playlists](https://immerle.com/docs/features/playlist-import/):
+each track is then searched on the providers you enabled, and the ones that are
+not found are listed for you to review.
+
+## What do I need to run it?
+
+A machine that runs Docker, on amd64 or arm64. SQLite is built in, and Postgres
+is supported. To build from source you need Go and ffmpeg. See
+[Installation](https://immerle.com/docs/installation/).
+
+## Does it run on a Raspberry Pi?
+
+The Docker image is published for arm64, so it runs on a Pi with a 64-bit
+system. The optional [sonic analysis](https://immerle.com/docs/features/sonic/) takes a few seconds
+per track there and works through the library in the background.
+
+## Which audio formats are supported?
+
+MP3, FLAC, Ogg Vorbis, Opus, AAC, M4A, WAV, WMA, AIFF, APE and WavPack files are
+added to the library. The server converts them with ffmpeg when a lower quality
+is requested.
+
+## Which apps can I use?
+
+The web app needs no install. There are installers for macOS, Windows and Linux
+and an APK for Android on the
+[releases page](https://github.com/immerle/immerle/releases/latest), plus
+[`iml`](https://immerle.com/docs/clients/#iml-terminal-client) for the terminal. Subsonic
+clients such as Symfonium, DSub and Supersonic work too.
+[Compare them](https://immerle.com/docs/clients/compare/).
+
+## Is there an iOS app?
+
+It is not on the App Store yet. You can build it yourself, open the web app in
+Safari, or use a Subsonic client for iOS.
+
+## Can I listen offline?
+
+Yes, in the Immerle app: download tracks, albums or playlists and play them
+without a connection. Many Subsonic clients have their own offline mode too.
+
+## Can several people use the same server?
+
+Yes. Each person has an account with their own playlists, history and
+recommendations. Accounts can also come from [LDAP](https://immerle.com/docs/configuration/ldap/).
+
+## What data leaves my server?
+
+Your library, history and playlists stay on your server. Some features talk to
+outside services to do their job, for example fetching missing lyrics from
+lrclib.net or charts and recommendations. Sending your plays elsewhere is always
+a choice: [scrobbling](https://immerle.com/docs/features/scrobbling/) is set up by each user, while
+[immerle discover](https://immerle.com/docs/features/discovery/#immerle-discover) and
+[federation](https://immerle.com/docs/features/federation/) are off until an admin turns them on.
+
+## Should I open it to the internet?
+
+Prefer a VPN such as Tailscale. If you do expose it, put a reverse proxy with
+HTTPS in front. [The 5 commandments of security](https://immerle.com/docs/get-started/security/)
+explain why.
+
+## What does the name mean?
+
+It is a nod to Immich, the self-hosted photo server, crossed with *merle*, the
+French word for blackbird: a server that sings.
+
+---
+
+# A new look, and your whole library in view
+
+Date: 2026-12-24
+Source: https://immerle.com/blog/new-look-library-browsing/
+
+Immerle v0.0.17 is out. The app finally takes its colors from the bird in its logo, and browsing a large library is much easier.
+
+## A look of its own
+
+Black background, warm yellow accent, and one color for each place: red for liked songs, green for local music, blue for radio, pink for Jams, yellow for the Hall of Fame. The light theme was reworked too, with text that stays readable over covers. If you had chosen an accent color, it is kept.
+
+## All your albums, artists and genres
+
+The library now has a page for each, so you can wander through everything you own instead of searching for it.
+
+## Search that answers at once
+
+Results from your own library appear first, without waiting for online catalogs, which arrive after. If something fails, the app says so instead of claiming there are no results.
+
+## At home on a desktop
+
+- Control playback from the keyboard.
+- Open albums and artists in a new tab, like any link.
+- Right-click a track to open its menu where your pointer is.
+- See the album of each track in lists.
+
+## Safer and lighter
+
+- Deleting a playlist, an account or a track now asks for confirmation on the web.
+- The web app loads faster: its main script is now sent compressed, 0.8 MB instead of 3.3 MB.
+- Screen readers get proper headings, names and landmarks.
+
+## In the terminal
+
+[`iml`](https://immerle.com/docs/clients#iml-terminal-client) can now search artists, open your own playlists and liked songs, and like the current track with `l`. A track that cannot be played is skipped instead of stopping the queue.
+
+## Update
+
+Run `docker compose pull && docker compose up -d`, or download the apps from the [releases page](https://github.com/immerle/immerle/releases/tag/v0.0.17). There is no database migration in this version.
+
+---
+
+# Immerle now listens to your music
+
+Date: 2026-10-28
+Source: https://immerle.com/blog/sonic-analysis/
+
+Tags say who recorded a track. They do not say what it sounds like. Immerle v0.0.15 can analyze the audio itself, and use it to choose what comes next.
+
+*This post is dated from the release of v0.0.15, on October 28, 2026. It was written in December 2026, from the release history.*
+
+## On your server only
+
+For each track, the server decodes three excerpts of 30 seconds and measures tempo, key, energy, danceability and timbre. No audio is stored and none is sent anywhere. It takes well under a second per track on a desktop processor and a few seconds on a Raspberry Pi, and runs in the background.
+
+## What it makes possible
+
+- **Track radio.** Start from a track, an album or an artist and hear what sounds close to it in your library. Subsonic clients get it through their instant mix.
+- **Autoplay.** When the queue is about to end, similar tracks are added.
+- **Mood playlists.** Calm, Focus, Melancholy, Energy, Party and Workout. The limits adapt to your library: Calm is the calmest part of your music.
+- **Auto-DJ.** Orders a playlist so that tempo, key and energy flow from one track to the next.
+- **Smart playlist rules** on tempo, key, energy and danceability.
+- **Duplicates.** Finds recordings that sound identical, even with different tags or formats, and leaves the decision to you.
+
+All of it is off by default. An admin turns on the analysis, then the features they want. [Sonic analysis](https://immerle.com/docs/features/sonic) explains each one, including where it gets things wrong: a tempo can be read as half or double the real one.
+
+## Crossfade
+
+Tracks can now blend into each other, for 4 seconds by default or from 2 to 12. On the web and desktop the two tracks overlap. On phones, one fades out before the next fades in. See [Crossfade](https://immerle.com/docs/clients#crossfade).
+
+## Immerle discover
+
+[Immerle discover](https://immerle.com/docs/features/discovery#immerle-discover) is an optional shared catalog that suggests music from what you play. It stays off until an admin enables it, and listeners are sent as anonymous references, without names or emails.
+
+---
+
+# Streaming that adapts to your network
+
+Date: 2026-10-19
+Source: https://immerle.com/blog/adaptive-streaming-quality/
+
+Music should not stop because the train entered a valley. Since v0.0.13, the Immerle app adjusts the streaming quality to the connection you have.
+
+*This post is dated from the release of v0.0.13, on October 19, 2026. It was written in December 2026, from the release history.*
+
+## Adapt to network
+
+The new setting is on by default and applies to each device:
+
+| Network | Highest quality |
+| --- | --- |
+| Wi-Fi | the quality you chose |
+| Mobile data | MP3 at 192 kbps |
+| Slow connection or data saver, on the web | Opus at 96 kbps |
+
+It only ever lowers the quality. If you already chose something lighter, nothing changes. When the network changes in the middle of a queue, the next tracks switch and the current one plays on.
+
+## The first play no longer waits
+
+Lowering the quality means converting the file. Until now the server finished the conversion before sending the first second, which is the opposite of what a slow network needs. It now sends the audio while ffmpeg is still working, and keeps the result for next time.
+
+There is one limit: during that first play, jumping ahead waits for the conversion to end, usually a few seconds.
+
+Subsonic clients keep their own bitrate setting and are not affected.
+
+---
+
+# Scrobbling and recommendation mixes
+
+Date: 2026-10-08
+Source: https://immerle.com/blog/scrobbling-recommendation-mixes/
+
+Your listening history is worth more when it follows you, and when it helps you find the next track. Immerle v0.0.10 does both.
+
+*This post is dated from the release of v0.0.10, on October 8, 2026. It was written in December 2026, from the release history.*
+
+## Scrobble to ListenBrainz and Last.fm
+
+Each listener can connect ListenBrainz, Last.fm or both. The server sends the plays, so it works the same from the web app, your phone or a Subsonic client.
+
+ListenBrainz only needs your personal token. Last.fm asks the admin for an API key first, then each person approves the connection. [Scrobbling](https://immerle.com/docs/features/scrobbling) covers both.
+
+## Mixes made for you
+
+Three sources can now fill private playlists, refreshed every day:
+
+- **Découvertes**, from ReccoBeats, based on your top tracks. It needs no account.
+- **Daily Jams, Weekly Jams and Weekly Exploration**, the playlists ListenBrainz makes for you.
+- **Mix Last.fm**, built from tracks and artists similar to the ones you play most.
+
+The tracks you own play from your library. The others are looked up on your [on-demand providers](https://immerle.com/docs/features/on-demand-providers) when you press play. The source is always credited on the playlist. See [Recommendation mixes](https://immerle.com/docs/features/discovery#recommendation-mixes).
+
+## Safer sign-in
+
+After 10 failed passwords in 15 minutes, both the account name and the address they came from are locked until that time is over. Devices that are already signed in are not affected. If your server is reachable from the internet, read [the 5 commandments of security](https://immerle.com/docs/get-started/security) too.
+
+## Meet the other listeners
+
+The Social screen now lists the members of the server, so you can open a profile without waiting for that person to appear in the feed.
+
+## An Android app to download
+
+Releases now include `immerle.apk`, the Immerle app for Android. It is not on the Play Store yet: download it on your phone and allow the install. See [Choosing a client](https://immerle.com/docs/get-started/choosing-a-client).
+
+---
+
+# iml, a music player for your terminal
+
+Date: 2026-07-19
+Source: https://immerle.com/blog/iml-terminal-music-player/
+
+Sometimes you want music while a game or a heavy build needs the whole machine. `iml` is an Immerle player made of text, and since v0.0.9 you can download it ready to run.
+
+*This post is dated from the release of v0.0.9, on July 19, 2026. It was written in December 2026, from the release history.*
+
+## Music without a window
+
+Type to search songs, albums and playlists, then press Enter to play. `iml` has shuffle, repeat and volume, and adapts to the size of your terminal. There is no browser engine behind it, just one small binary.
+
+```bash
+iml          # sign in once, then search and play
+iml logout   # forget the session
+```
+
+Start a search with `/song`, `/album` or `/playlist` to look for one kind of result only. The keys are listed in [the `iml` guide](https://immerle.com/docs/clients#iml-terminal-client).
+
+## Download it
+
+Every [release](https://github.com/immerle/immerle/releases/latest) now carries `iml` for macOS, Linux and Windows, on Intel and ARM processors, next to the desktop installers. [Choosing a client](https://immerle.com/docs/get-started/choosing-a-client) has the command for your system.
+
+## How the server is delivered
+
+The server itself is published as a Docker image, for amd64 and arm64. If you prefer to run the binary directly, you can [build it from source](https://immerle.com/docs/installation#from-source).
+
+---
+
+# Import your Bandcamp purchases into your own library
+
+Date: 2026-07-19
+Source: https://immerle.com/blog/import-bandcamp-purchases/
+
+You bought the album. It should be in your library without a trip through a downloads folder. Immerle v0.0.8 can fetch your Bandcamp purchases for you.
+
+*This post is dated from the release of v0.0.8, on July 19, 2026. It was written in December 2026, from the release history.*
+
+## How it works
+
+Open the Bandcamp screen and your purchases appear, read live from your account. Press Import on an album or a track, and the server downloads it, unpacks it, reads the tags and adds it to your library. Imports run one at a time in the background, and asking twice does not create a duplicate.
+
+The best format on offer is picked for you: FLAC first, then MP3 320 and the others.
+
+## These are your files
+
+This is different from [playlist import](https://immerle.com/docs/features/playlist-import), which looks for matching tracks on other sources. Here you get the exact files you paid for.
+
+## Connecting your account
+
+Bandcamp has no official way to let an app read your collection, so you paste the session cookie from your browser. Immerle checks it at once, stores it encrypted and never shows it again. It is still a live session: treat it like a password, and disconnect if you have any doubt.
+
+If Bandcamp ends the session, for example after a password change, Immerle asks you to connect again.
+
+The steps are in [Purchase import](https://immerle.com/docs/features/purchase-import). Other stores may follow.
+
+---
+
+# Play on one device, control it from another
+
+Date: 2026-07-18
+Source: https://immerle.com/blog/multi-device-playback/
+
+With Immerle v0.0.7, your devices know about each other. Start an album on your laptop, and your phone shows the same track at the same position.
+
+*This post is dated from the release of v0.0.7, on July 18, 2026. It was written in December 2026, from the release history.*
+
+## Pick up where you left off
+
+The server keeps your queue, the current track and the position. Any device you sign in on restores them, paused, ready to continue.
+
+## Choose where the sound comes out
+
+A button in the player lists the devices you used recently. Choose one and it becomes the only one playing, while the others go quiet instead of doubling the sound. The device in your hand stays a remote: play, pause, skip and seek all work from there. "Everywhere" goes back to independent devices.
+
+The device that plays is always the reference. A remote sends an instruction such as "next" and the player carries it out, so two devices never argue about what is playing. More in [Connecting clients](https://immerle.com/docs/clients#multi-device-playback).
+
+## Hall of Fame
+
+A ranking of your favorite tracks of all time, arranged by hand. The top three stand on a podium, and each track can carry a note, such as where you first heard it. See [Hall of Fame](https://immerle.com/docs/features/discovery#hall-of-fame).
+
+## Something new to play
+
+- **Automatic playlists** by genre and decade, built from your library, with personal ones: top of your month, on repeat, forgotten favorites.
+- **Weekly charts**, worldwide and for five countries.
+- **Concert alerts.** Once an admin turns it on, Immerle looks for [upcoming shows](https://immerle.com/docs/features/concert-discovery) by the artists each listener plays most.
+- **Missing lyrics** are fetched from lrclib.net and kept with the track.
+- **Jam invites.** Invite someone from their profile, and they join in one tap.
+
+---
+
+# Radio, podcasts and offline listening
+
+Date: 2026-06-21
+Source: https://immerle.com/blog/radio-podcasts-offline/
+
+Three days after the first release, Immerle v0.0.5 goes beyond music files: live radio, podcasts, and downloads for when there is no network.
+
+*This post is dated from the release of v0.0.5, on June 21, 2026. It was written in December 2026, from the release history.*
+
+## Internet radio
+
+A selection of stations is built into the server, and an admin can add others. No scrobble is sent while a station plays, and the feature can be switched off for the whole server.
+
+## Podcasts
+
+An admin subscribes the server to a podcast, and everyone on it can listen. Feeds can be found through Apple Podcasts, fyyd, gpodder.net, Podcast Index or Listen Notes, or added by URL. An episode can also be saved on the server. The details are in [Radio & podcasts](https://immerle.com/docs/features/radio-podcasts).
+
+## Offline downloads
+
+Download a track, an album or a whole playlist and play it without a connection. A setting keeps downloads on Wi-Fi only. The web app can be installed too, and stores its downloads in the browser.
+
+## Smart playlists
+
+Describe a playlist with rules instead of picking tracks: most played house, added this month, never played. It is worked out again each time you open it.
+
+## Also in this release
+
+- **Lyrics** scroll in time with the music when your files contain synced lyrics.
+- **Wrapped** sums up a year of listening: top tracks, artists, genres and a month by month chart. See [Discovery](https://immerle.com/docs/features/discovery#wrapped).
+- **Your own uploads** get their own space, apart from the shared library.
+- **Deezer playlists** can be [imported](https://immerle.com/docs/features/playlist-import), like Spotify ones.
+- **LDAP sign-in** for people who already run a directory. See [LDAP authentication](https://immerle.com/docs/configuration/ldap).
+
+---
+
+# Introducing Immerle, a self-hosted music server
+
+Date: 2026-06-18
+Source: https://immerle.com/blog/introducing-immerle/
+
+Immerle v0.0.1 is the first public release of a music server that you host yourself. Give it a folder of music, open your browser and press play.
+
+*This post is dated from the release of v0.0.1, on June 18, 2026. It was written in December 2026, from the release history.*
+
+## Why another music server
+
+Self-hosted servers are good at serving files. Streaming services are good at everything around them: finding something to play, sharing it, listening with someone else. Immerle wants both, on a machine you own.
+
+## What is in the first release
+
+- **One small server.** A single Go binary with the web app inside. SQLite works out of the box, and Postgres is supported.
+- **Desktop apps** for macOS, Windows and Linux, next to the web app.
+- **Your current apps keep working.** Immerle speaks the Subsonic and OpenSubsonic protocols, so clients such as Symfonium, DSub or Supersonic can [connect to it](https://immerle.com/docs/clients).
+- **An on-demand catalog.** [Providers](https://immerle.com/docs/features/on-demand-providers) such as Jamendo, Internet Archive and Free Music Archive let you search and stream music you do not own yet. The first play streams at once while the file is saved for next time.
+- **Jam sessions.** Several people [listen to the same track](https://immerle.com/docs/features/social#jam-sessions) at the same moment, and the host picks what plays.
+- **Playlist import.** Bring your public Spotify playlists over. Each track is matched against your providers, and doubtful matches wait for your review.
+- **Optional federation.** Servers can [exchange public playlists](https://immerle.com/docs/features/federation) through a hub. Nothing is shared until an admin links the server.
+
+## About the name
+
+It is a nod to Immich, the self-hosted photo server, crossed with *merle*, French for blackbird. A server that sings.
+
+## Try it
+
+The [quick start](https://immerle.com/docs/get-started/quick-start) gives you a complete Docker Compose file. The code is on [GitHub](https://github.com/immerle/immerle) under the AGPL-3.0 license.

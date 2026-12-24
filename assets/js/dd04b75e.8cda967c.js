@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkdocs=self.webpackChunkdocs||[]).push([["8673"],{33024(e){e.exports=JSON.parse('{"authors":[{"name":"Immerle","url":"https://github.com/immerle","imageURL":"/img/favicon.png","key":"immerle","page":null,"count":9}]}')}}]);
