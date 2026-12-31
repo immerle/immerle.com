@@ -1259,8 +1259,13 @@ components:
       type: object
     immerle.passwordRequest:
       properties:
+        currentPassword:
+          type: string
         password:
           type: string
+      required:
+        - currentPassword
+        - password
       type: object
     immerle.playQueueCommandRequest:
       properties:
@@ -8076,6 +8081,9 @@ paths:
         - users
   /me/password:
     put:
+      description: >-
+        Requires the current password. Every device session and API token of the
+        account is revoked, including the one making the request.
       requestBody:
         content:
           application/json:
@@ -8084,8 +8092,8 @@ paths:
                 - type: object
                 - $ref: '#/components/schemas/immerle.passwordRequest'
                   summary: body
-                  description: New password
-        description: New password
+                  description: Current and new password
+        description: Current and new password
         required: true
       responses:
         '204':
