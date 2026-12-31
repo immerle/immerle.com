@@ -30,7 +30,7 @@ It runs as a single Go binary or a Docker image (ghcr.io/immerle/immerle, amd64 
 - [Architecture & development](https://immerle.com/docs/developers/architecture/index.md): How Immerle is built: a Go server with an embedded web app, its packages, storage, streaming and background jobs.
 - [Subsonic API](https://immerle.com/docs/developers/subsonic-api/index.md): The Subsonic and OpenSubsonic methods Immerle supports, how to call them and how to authenticate.
 - [Custom content provider](https://immerle.com/docs/developers/custom-provider/index.md): Build an HTTP content provider for Immerle: the endpoints to implement, the capabilities contract and the configuration schema.
-- [Troubleshooting](https://immerle.com/docs/troubleshooting/index.md): Fix slow or stalled Immerle pages during a Jam: why browsers limit connections over HTTP/1.1 and how a reverse proxy with HTTP/2 solves it.
+- [Troubleshooting](https://immerle.com/docs/troubleshooting/index.md): Fix an Immerle container that keeps restarting because /data is not writable, and pages that stall during a Jam over HTTP/1.1.
 - [Questions and answers about Immerle](https://immerle.com/docs/faq/index.md): Short answers about Immerle: price, supported devices, audio formats, Subsonic clients, Raspberry Pi, iOS, Spotify import, privacy and backups.
 
 ## What's new
