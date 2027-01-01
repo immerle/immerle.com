@@ -35,6 +35,7 @@ It runs as a single Go binary or a Docker image (ghcr.io/immerle/immerle, amd64 
 
 ## What's new
 
+- [Immerle Radio, a station directory anyone can add to](https://immerle.com/blog/immerle-radio/index.md): 2027-01-01. radio.immerle.com lists the radio stations of Immerle, plays them in your browser, and lets anyone add a station or complete its page.
 - [A new look, and your whole library in view](https://immerle.com/blog/new-look-library-browsing/index.md): 2026-12-24. Immerle v0.0.17 brings a new design, pages for all your albums, artists and genres, instant library search and keyboard control on the web.
 - [Immerle now listens to your music](https://immerle.com/blog/sonic-analysis/index.md): 2026-10-28. Sonic analysis measures tempo, key and energy on your own server, and powers track radio, mood playlists, endless queues and Auto-DJ.
 - [Streaming that adapts to your network](https://immerle.com/blog/adaptive-streaming-quality/index.md): 2026-10-19. Immerle v0.0.13 lowers the quality on slow networks without cutting the music, and starts playing before a conversion is finished.

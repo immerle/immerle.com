@@ -7,6 +7,13 @@
 <language>en</language>
 <atom:link href="https://immerle.com/blog/rss.xml" rel="self" type="application/rss+xml"/>
 <item>
+<title>Immerle Radio, a station directory anyone can add to</title>
+<link>https://immerle.com/blog/immerle-radio/</link>
+<guid>https://immerle.com/blog/immerle-radio/</guid>
+<pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+<description>radio.immerle.com lists the radio stations of Immerle, plays them in your browser, and lets anyone add a station or complete its page.</description>
+</item>
+<item>
 <title>A new look, and your whole library in view</title>
 <link>https://immerle.com/blog/new-look-library-browsing/</link>
 <guid>https://immerle.com/blog/new-look-library-browsing/</guid>
